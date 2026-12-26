@@ -1,0 +1,104 @@
+"""Bigger parts reused by several scenes: stacked pallets, the truck, the building that is taken apart and put together again, the town around it."""
+from base import *
+def stack_mesh(nm,k,seed,miss=0,layers=6,wide=1.2):
+    r=np.random.default_rng(seed); w=WIDTH[k]; me=block_mesh(k); V=np.empty(len(me.vertices)*3); me.vertices.foreach_get('co',V); V=V.reshape(-1,3); F=[tuple(p.vertices) for p in me.polygons]; nv=len(V); out=[];fs=[];c=0; m=int(round(wide/w))
+    for z in range(layers):
+        for i in range(m):
+            for j in range(3):
+                if z==layers-1 and r.random()<miss: continue
+                a=r.normal(0,.012); x=(i-(m-1)/2)*(w+.003)+r.normal(0,.002); y=(j-1)*.403+r.normal(0,.003); q=np.stack([V[:,1],V[:,0],V[:,2]],1); q=np.stack([q[:,0]*math.cos(a)-q[:,1]*math.sin(a),q[:,0]*math.sin(a)+q[:,1]*math.cos(a),q[:,2]],1)
+                if z%2: q=q[:,[1,0,2]]; x,y=y,x
+                out.append(q+(x,y,.1+z*.2005)); fs+=[tuple(v+c for v in f) for f in F]; c+=nv
+    me=D.meshes.new(nm); me.from_pydata(np.concatenate(out).tolist(),[],fs); me.shade_smooth(); me.set_sharp_from_angle(angle=.6); return me
+class truck:
+    """Rigid flatbed, nose toward +y, bed from y=-6 to y=2.4. Everything hangs on .root"""
+    def __init__(s):
+        root=s.root=D.objects.new('Truck',None); sc.collection.objects.link(root); K=[]
+        pt=mat('Cab','e9ebe8',.24,0,Coat_Weight=.8,Coat_Roughness=.05); dk=mat('Frame','15181a',.5,.4); rub=mat('Tyre','0c0c0d',.8); al=mat('Alu','c4c8cb',.28,.95); gl=mat('Glass','0a1013',.04,0,Coat_Weight=1.); tl=mat('Stripe',TEAL,.3,0,Coat_Weight=.7); red=emit('Tail','ff2412',9); amb=emit('Amb','ff9a2a',5); wd=wood('Deck','4d3825','7c5c3c',(1,14,14),.7)
+        for x in(-.42,.42): K.append(box('Beam',x-.05,x+.05,-6,5.1,.72,.98,dk,.01))
+        K+=[box('Deck',-1.24,1.24,-6,2.4,1.10,1.18,wd,.004),box('EdgeL',-1.28,-1.22,-6.03,2.42,1.0,1.20,tl,.01),box('EdgeR',1.22,1.28,-6.03,2.42,1.0,1.20,tl,.01),box('Tailb',-1.28,1.28,-6.09,-6.0,.96,1.20,dk,.01),box('Headb',-1.26,1.26,2.42,2.50,1.1,2.35,tl,.02)]+[box('Cross',-1.2,1.2,-5.6+.8*i-.04,-5.6+.8*i+.04,.98,1.10,dk) for i in range(10)]
+        # cab: a drawn profile pushed out sideways, corners rounded
+        pr=[(2.72,.62),(4.62,.62),(4.86,.86),(4.88,1.55),(4.60,2.62),(4.32,2.86),(2.95,2.90),(2.72,2.74)]; bm=bmesh.new(); a=[bm.verts.new((-1.2,y,z)) for y,z in pr]; f=bm.faces.new(a); e=bmesh.ops.extrude_face_region(bm,geom=[f]); bmesh.ops.translate(bm,vec=(2.4,0,0),verts=[v for v in e['geom'] if isinstance(v,bmesh.types.BMVert)]); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bmesh.ops.bevel(bm,geom=[q for q in bm.edges if q.calc_face_angle(0)>.3],offset=.075,segments=4,profile=.5,affect='EDGES'); me=D.meshes.new('Cab'); bm.to_mesh(me); bm.free(); me.shade_smooth(); me.set_sharp_from_angle(angle=.7); K.append(ob('Cab',me,pt))
+        for sx in(-1,1):
+            q=[(3.28,1.62),(4.60,1.62),(4.42,2.42),(3.28,2.42)]; K.append(mesh(f'SideW{sx}',[(sx*1.206,y,z) for y,z in q],[(0,1,2,3)],gl,False)); K.append(box(f'Door{sx}',sx*1.2-.008,sx*1.2+.008,3.20,3.215,.95,2.5,dk)); K.append(box(f'Door2{sx}',sx*1.2-.008,sx*1.2+.008,4.60,4.612,.95,1.6,dk)); K.append(box(f'Hnd{sx}',sx*1.21-.02,sx*1.21+.02,3.30,3.50,1.38,1.42,dk,.006)); K.append(box(f'Mir{sx}',sx*1.52-.10,sx*1.52+.10,4.62,4.70,1.70,2.22,dk,.03)); K.append(box(f'MirA{sx}',min(sx*1.18,sx*1.5),max(sx*1.18,sx*1.5),4.60,4.63,2.16,2.20,dk)); K.append(box(f'Tl{sx}',sx*1.02-.20,sx*1.02+.20,-6.115,-6.085,1.0,1.13,red,.01)); K.append(box(f'Am{sx}',sx*.66-.08,sx*.66+.08,-6.115,-6.085,1.0,1.13,amb,.01)); K.append(box(f'Belt{sx}',sx*1.204-.006,sx*1.204+.006,2.76,4.84,1.18,1.34,tl))
+            K+=[box(f'Mk{sx}{i}',sx*1.285-.01,sx*1.285+.01,-5.4+1.7*i,-5.3+1.7*i,1.06,1.12,amb) for i in range(5)]+[box(f'Gd{sx}{i}',sx*1.16-.02,sx*1.16+.02,-3.0,2.0,.48+.22*i,.56+.22*i,al,.01) for i in range(2)]
+        K+=[cyl('Tank',(-.98,1.4,.78),.27,1.0,'Y',al,40,bevel=.02),cyl('Exh',(.86,2.62,1.9),.075,2.2,'Z',al,32),box('Flap',-1.22,1.22,-5.95,-5.92,.38,.98,rub),box('Plate',-.26,.26,-6.12,-6.10,.78,.90,mat('Pl','e6e4da',.5))]
+        s.wheels=[]; tp=[(.27,-.15),(.30,-.16),(.47,-.155),(.51,-.13),(.52,-.09),(.505,-.05),(.52,-.04),(.52,.04),(.505,.05),(.52,.09),(.51,.13),(.47,.155),(.30,.16),(.27,.15)]; rp=[(0,.06),(.10,.06),(.12,.11),(.16,.11),(.18,.02),(.24,.0),(.27,.14),(.285,.14),(.285,-.14)]
+        for y,db in((3.75,0),(-3.35,1),(-4.62,1)):
+            for sx in(-1,1):
+                for d in range(1+db):
+                    e=D.objects.new('Wh',None); sc.collection.objects.link(e); e.parent=root; e.location=(sx*(1.05-.34*d),y,.52); t=lathe('Ty',tp,(0,0,0),rub,56); r=lathe('Rim',rp,(0,0,0),al,48); L=[t,r]+[cyl('Nut',(.14*math.cos(k*.785),.14*math.sin(k*.785),.115),.014,.03,'Z',al,6) for k in range(8)]
+                    for o in L: o.parent=e; o.rotation_euler=(0,sx*math.pi/2,0); o.location=Matrix.Rotation(sx*math.pi/2,3,'Y')@o.location
+                    s.wheels.append(e)
+                K.append(lathe('Fend',[(.60,-.2),(.62,-.2),(.62,.2),(.60,.2)],(0,0,0),dk,48)); f=K[-1]; f.rotation_euler=(0,math.pi/2,0); f.location=(sx*.98,y,.52); f.scale=(1,1,1.0); 
+                me=f.data; bm=bmesh.new(); bm.from_mesh(me); bmesh.ops.delete(bm,geom=[v for v in bm.verts if v.co.x>-.12],context='VERTS'); bm.to_mesh(me); bm.free()
+        cem=concrete('Cem'); vol=concrete('Vol','volcanic'); FI=.0045 if LQ else .003; ST=[stack_mesh('TS0','3',1,0,6),stack_mesh('TS1','3',2,.3,6),stack_mesh('TS2','15',3,0,6)]; pw=wood('PalW','6b4b2d','96744c',(14,1,14),.75); st=mat('Strap','e08a1c',.6)
+        for i in range(4):
+            for j in(-1,1): 
+                v=(i==1); o=inst(ST[(i+j)%3] if not v else ST[0],vol if v else cem,(j*.615,-5.3+1.27*i,1.30),(0,0,0),name='Load'); o.parent=root; p=box('Pal',j*.615-.6,j*.615+.6,-5.3+1.27*i-.6,-5.3+1.27*i+.6,1.18,1.295,pw); p.parent=root
+            yy=-5.3+1.27*i; V=[(-1.25,yy,1.15),(-1.23,yy,2.512),(1.23,yy,2.512),(1.25,yy,1.15)]; m=[]; [m.extend([(x,y-.025,z+.004),(x,y+.025,z+.004)]) for x,y,z in V]; q=mesh('Strap',m,[(0,2,3,1),(2,4,5,3),(4,6,7,5)],st,False); q.parent=root
+        rb=mat('Rebar','4b3b33',.55,.85); r=np.random.default_rng(1); 
+        for k,(cx,cz) in enumerate(((-.72,1.38),(-.30,1.38))):
+            for i in range(46): a=r.uniform(0,6.28); q=.15*math.sqrt(r.random()); o=cyl('Rb',(cx+q*math.cos(a),1.05,cz+q*math.sin(a)),.0085,2.5,'Y',rb,8); o.parent=root
+        tw=wood('Timber','a9794a','d3a874',(1,16,16),.6)
+        for i in range(5):
+            for j in range(6): o=box('Tb',.10+.18*i,.27+.18*i,-.15+.02*r.random(),2.3-.05*r.random(),1.24+.105*j,1.335+.105*j,tw,.003); o.parent=root
+        for o in K: o.parent=root
+# ---------------------------------------------------------------- the building
+class house:
+    """Concrete frame with block walls. .set(b,fly,plaster): b = how many blocks (0..1) stand, floor by floor; the rest are on their way."""
+    NX,NY,FL,H=(4,3,4,3.2); BX,BY=3.285,3.285
+    def __init__(s,seed=1,glow=6.):
+        NX,NY,FL,H,BX,BY=s.NX,s.NY,s.FL,s.H,s.BX,s.BY; s.LX,s.LY=NX*BX,NY*BY; X0,Y0=-s.LX/2,-s.LY/2; cm=mat('Conc','8d8a84',.88); fr=plaster('Frame','a09c94',.35,7); s.frame=[]; P=[];R=[]; s.win=[]
+        for f in range(FL+1): s.frame.append((f*H-.25 if f else -.1,box(f'Slab{f}',X0-.22,-X0+.22,Y0-.22,-Y0+.22,f*H-.25,f*H,fr,.01)))
+        for f in range(FL):
+            for i in range(NX+1):
+                for j in range(NY+1): s.frame.append((f*H,box('Col',X0+i*BX-.17,X0+i*BX+.17,Y0+j*BY-.17,Y0+j*BY+.17,f*H,f*H+H-.25,fr,.008)))
+        rng=np.random.default_rng(seed)
+        def bay(o,ax,f,win,nrm):       # one opening between two columns: o = its left end, ax = direction
+            n=14
+            for r in range(n):
+                z=f*H+.10+r*.2085
+                cnt=7
+                for k in range(cnt):
+                    d=.17+.21+k*.41+(-.0 if r%2 else 0)-.0; 
+                    if win and 4<=r<=10 and 2<=k<=4: continue
+                    P.append((o[0]+ax[0]*(d+.0),o[1]+ax[1]*(d+.0),z)); R.append(0 if ax[0] else math.pi/2)
+            if win: s.win.append((o,ax,f,nrm))
+        for f in range(FL):
+            for i in range(NX):
+                for y,n in((Y0,-1),(-Y0,1)): bay((X0+i*BX,y),(1,0),f,(i+f)%5!=4,(0,n))
+            for j in range(NY):
+                for x,n in((X0,-1),(-X0,1)): bay((x,Y0+j*BY),(0,1),f,j!=1,(n,0))
+        s.P=np.array(P); s.R=np.array(R); s.n=len(P); s.cem=concrete('HCem'); s.vol=concrete('HVol','volcanic'); pr=block_mesh('3'); s.sw=Swarm('HB',[pr],s.cem,s.n,seed); s.ph=rng.random(s.n); s.rn=rng.normal(0,1,(s.n,6)); o=s.P[:,2]+.9*(s.ph-.5)+.25*np.sin(s.P[:,0]); s.order=np.argsort(np.argsort(o))/s.n
+        # plaster skin with window openings; it burns away from the top through a noise edge
+        g=G('Skin'); PP=g.n('NewGeometry').outputs['Position']; x,y,z=g.xyz(PP); lv=g.t.nodes.new('ShaderNodeValue'); lv.name='LV'; n=g.noise(1.1,6,.62,v=PP); e=g.sub(g.add(z,g.mul(g.sub(n,.5),5.)),lv.outputs[0]); n1=g.noise(.8,6,.6,v=PP); c=g.mix(g.rng(n1,.3,.7),(.52,.47,.40),(.68,.63,.55)); b=g.bsdf(c,0.,.92,g.bump(g.noise(30,6,.6,v=PP),.01,.4)); tr=g.n('BsdfTransparent'); mx=g.n('MixShader',{0:g.ma('GREATER_THAN',e,0.)}); g.L(b.outputs[0],mx.inputs[1]); g.L(tr.outputs[0],mx.inputs[2]); g.L(mx.outputs[0],g.out.inputs[0]); s.skin=g.m; s.lv=lv; T=.115; SK=[]
+        def wallp(o,ax,L,nrm,wins):
+            q=lambda u,z:(o[0]+ax[0]*u+nrm[0]*(T+.12),o[1]+ax[1]*u+nrm[1]*(T+.12),z); us=sorted({0.,L,*[v for a,b_,_,_ in wins for v in(a,b_)]}); zs=sorted({0.,FL*H+.9,*[v for _,_,a,b_ in wins for v in(a,b_)]}); V=[];F=[]
+            for a,b_ in zip(us,us[1:]):
+                for c_,d in zip(zs,zs[1:]):
+                    if any(a>=w[0]-1e-4 and b_<=w[1]+1e-4 and c_>=w[2]-1e-4 and d<=w[3]+1e-4 for w in wins): continue
+                    k=len(V); V+=[q(a,c_),q(b_,c_),q(b_,d),q(a,d)]; F.append((k,k+1,k+2,k+3))
+            return mesh('Skin',V,F,s.skin,False)
+        def ws(ax,o,nrm): return [((w[0][0]-o[0])*ax[0]+(w[0][1]-o[1])*ax[1]+.99,(w[0][0]-o[0])*ax[0]+(w[0][1]-o[1])*ax[1]+2.24,w[2]*H+.83,w[2]*H+2.29) for w in s.win if w[3]==nrm]
+        e=.24
+        for o,ax,L,nrm in(((X0,Y0),(1,0),s.LX,(0,-1)),((X0,-Y0),(1,0),s.LX,(0,1)),((X0,Y0),(0,1),s.LY,(-1,0)),((-X0,Y0),(0,1),s.LY,(1,0))): 
+            w=ws(ax,o,nrm); w=[(a+e,b+e,c,d) for a,b,c,d in w]; SK.append(wallp((o[0]-ax[0]*e,o[1]-ax[1]*e),ax,L+2*e,nrm,w))
+        s.skins=SK; wf=mat('WinF','2b2622',.4,.5); s.lit=[]; s.wobj=[]
+        for i,(o,ax,f,nrm) in enumerate(s.win):
+            z0,z1=f*H+.83,f*H+2.29; a=(o[0]+ax[0]*.99+nrm[0]*.02,o[1]+ax[1]*.99+nrm[1]*.02); b=(o[0]+ax[0]*2.24+nrm[0]*.02,o[1]+ax[1]*2.24+nrm[1]*.02); on=rng.random()<.62; m=s.pane(f'Lit{i}',('ffb066','ff9c4a','ffc68c')[i%3] if on else '1c2634',glow*rng.uniform(.4,1.) if on else .05,z0,z1); s.lit.append(m); p=mesh('Win',[(*a,z0),(*b,z0),(*b,z1),(*a,z1)],[(0,1,2,3)],m,False); bx=lambda u0,u1,zz0,zz1:box('WF',min(a[0]+ax[0]*u0,a[0]+ax[0]*u1)-.03*abs(nrm[0]),max(a[0]+ax[0]*u0,a[0]+ax[0]*u1)+.05*abs(nrm[0]),min(a[1]+ax[1]*u0,a[1]+ax[1]*u1)-.03*abs(nrm[1]),max(a[1]+ax[1]*u0,a[1]+ax[1]*u1)+.05*abs(nrm[1]),zz0,zz1,wf); s.wobj.append((f*H+2.29,[p,bx(0,.05,z0,z1),bx(1.20,1.25,z0,z1),bx(.6,.65,z0,z1),bx(0,1.25,z0,z0+.05),bx(0,1.25,z1-.05,z1)]))
+    def pane(s,nm,col,e,z0,z1):
+        g=G(nm); P=g.n('NewGeometry').outputs['Position']; x,y,z=g.xyz(P); u=g.add(x,y); fold=g.add(.72,g.mul(g.ma('SINE',g.add(g.mul(u,58.),g.mul(g.noise(3.,2,.5,v=P),5.))),.28)); up=g.rng(z,z0,z1,.35,1.15); e_=g.mul(g.mul(fold,up),e); b=g.bsdf((.02,.025,.03),0.,.12,emit=tuple(lin(col)[:3]),est=e_); return g.m
+    def set(s,b,t=0.,skin=99.,frame=99.,centre=(0,0,0)):
+        """b: standing share 0..1; a block leaves over a short stretch of b, spiralling out and down to the centre as it shrinks to dust."""
+        s.lv.outputs[0].default_value=skin; [setattr(k,'hide_render',skin<-3) for k in s.skins]
+        for z,o in s.frame: h=lerp(0,1,cl((frame-z)/1.2)); o.hide_render=h<=0; o.scale=(1,1,1); o.location.z=-(1-h)*.0
+        for z,L in s.wobj: [setattr(o,'hide_render',skin<z+1.2) for o in L]
+        q=np.clip((s.order-b)/.34,0,1); e=q*q*(3-2*q); a=e*(2.6+1.2*s.rn[:,0]*.3); C_=np.array(centre); d=s.P-C_; r=np.hypot(d[:,0],d[:,1]); th=np.arctan2(d[:,1],d[:,0])+a; out=r*(1+.75*np.sin(np.pi*np.minimum(1,e*1.25)))*(1-.93*vss(.45,1,e))+.5*e*s.rn[:,1]*(1-e); z=s.P[:,2]+np.sin(np.pi*np.minimum(1,e*1.5))*(1.5+.8*s.rn[:,2])*(e>0); z=z*(1-vss(.35,1,e))+(.15+.5*s.ph)*vss(.35,1,e)
+        s.sw.set(np.stack([C_[0]+out*np.cos(th),C_[1]+out*np.sin(th),z],1),np.stack([s.rn[:,3]*e*3,s.rn[:,4]*e*3,s.R+a+s.rn[:,5]*e*2],1),(1-.92*vss(.62,1,e))*(e<.995)); return e
+def town(n=900,seed=4,rmin=34,rmax=420,h0=lambda x,y:0*x,lit=1.,avoid=None,day=False):
+    """Quiet blocks of flats around: one box, many sizes, windows drawn in the shader and some of them lit."""
+    r=np.random.default_rng(seed); q=r.random(n)**.62; R=rmin+(rmax-rmin)*q; a=r.uniform(0,6.283,n); x,y=R*np.cos(a),R*np.sin(a); k=np.ones(n,bool) if avoid is None else ~avoid(x,y); x,y=x[k],y[k]; m=len(x); w=r.uniform(9,17,m); d=r.uniform(9,17,m); h=3.2*r.integers(3,8,m)+1; z=h0(x,y)-1
+    g=G('Town'); info=g.n('ObjectInfo'); P=g.n('NewGeometry').outputs['Position']; px,py,pz=g.xyz(P); nx,ny,nz=g.xyz(g.n('NewGeometry').outputs['True Normal']); u=g.add(g.mul(px,g.ma('ABSOLUTE',ny)),g.mul(py,g.ma('ABSOLUTE',nx))); cu=g.ma('FRACT',g.mul(u,1/2.7)); cz=g.ma('FRACT',g.mul(pz,1/3.2)); wn=g.mul(g.mul(g.rng(cu,.30,.33),g.rng(cu,.70,.67)),g.mul(g.rng(cz,.30,.33),g.rng(cz,.76,.73))); wn=g.mul(wn,g.rng(g.ma('ABSOLUTE',nz),.5,.4))
+    cell=g.n('TexWhiteNoise',{'Vector':g.vec(g.ma('FLOOR',g.mul(u,1/2.7)),g.ma('FLOOR',g.mul(pz,1/3.2)),g.mul(info.outputs['Random'],91.))}).outputs[0]; on=g.mul(wn,g.ma('GREATER_THAN',cell,.60)); base=g.mix(info.outputs['Random'],(.30,.255,.205),(.56,.50,.42)); base=g.mix(g.mul(g.noise(.25,6,.65,v=P),.35),base,(.2,.17,.14)); c=g.mix(wn,base,(.03,.04,.05)); LN=g.t.nodes.new('ShaderNodeValue'); LN.name='LIT'; LN.outputs[0].default_value=lit; warm=g.mix(g.rng(cell,.6,1.),(1,.40,.12),(1,.66,.34)); g.bsdf(c,0.,g.sub(.92,g.mul(wn,.75)),emit=warm,est=g.mul(on,g.mul(LN.outputs[0],g.add(.35,g.mul(g.sub(cell,.6),2.4)))))
+    b=box('TB',-.5,.5,-.5,.5,0,1,g.m); me=b.data; D.objects.remove(b); s=Swarm('TownS',[me],g.m,m,seed); s.set(np.stack([x,y,z],1),np.stack([0*x,0*x,r.choice([0,.12,-.2,.4],m)+0*x],1),np.stack([w,d,h],1)); s.lit=LN; return s
