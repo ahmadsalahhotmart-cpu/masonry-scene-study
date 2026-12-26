@@ -112,17 +112,17 @@ def bones():
     cem=concrete('Cem','cement'); vol=concrete('Vol','volcanic'); wallb(.02,13,cem,1,(3.75,4.85,5,10)); box('Lint',3.42,5.12,.10,.30,.02+10*ROW+.005,.02+11*ROW-.004,fr,.008); wallb(H,9,vol,2,None); P=[(x0+.75+.41*i,.20,H+.112+9*ROW) for i in range(5)]; s=Swarm('WBt',[block_mesh('3')],vol,len(P),3); s.set(np.array(P),np.zeros((len(P),3)),np.ones(len(P)))
     st=Y.stack_mesh('Stk','3',2,.25,4); [inst(st,m,p,(0,0,a)) for m,p,a in((cem,(3.2,2.2,.14),.1),(vol,(4.9,2.9,.14),-.2),(vol,(5.0,2.2,H+.02),.3))]
     # ---- middle: the steel skeleton, nothing else
-    rb=ribbed(); K=Kit(); T_=Kit(); J=Kit(); cx=(-1.55,0.,1.55); yy=(.28,2.5)
+    box('BackM',-1.98,1.98,3.30,3.42,0,dk,paintw('InnerD','brushed_concrete',1.6,(.34,.40,.38),.006)); rb=ribbed(); K=Kit(); T_=Kit(); J=Kit(); cx=(-1.55,0.,1.55); yy=(.28,2.5)
     for y in yy:
         for x in cx:
-            c=[(x+dx,y+dy) for dx in(-.15,.15) for dy in(-.15,.15)]+[(x,y-.15),(x,y+.15)]; [K.bar((a,b,.0),(a+r.normal(0,.006),b,2*H-.05+r.uniform(-.1,.1)),.0125,8) for a,b in c]
-            for z in np.arange(.12,2*H-.1,.17): q=[(x-.17,y-.17),(x+.17,y-.17),(x+.17,y+.17),(x-.17,y+.17)]; [T_.bar((*q[i],z+.002*i),(*q[(i+1)%4],z+.002*i),.0055,6) for i in range(4)]; J.box(x-.162,x-.145,y-.178,y-.160,z-.012,z+.014)
+            c=[(x+dx,y+dy) for dx in(-.15,.15) for dy in(-.15,.15)]+[(x,y-.15),(x,y+.15)]; [K.bar((a,b,.0),(a+r.normal(0,.006),b,2*H-.05+r.uniform(-.1,.1)),.019,8) for a,b in c]
+            for z in np.arange(.12,2*H-.1,.17): q=[(x-.17,y-.17),(x+.17,y-.17),(x+.17,y+.17),(x-.17,y+.17)]; [T_.bar((*q[i],z+.002*i),(*q[(i+1)%4],z+.002*i),.010,6) for i in range(4)]; J.box(x-.162,x-.145,y-.178,y-.160,z-.012,z+.014)
         for zb in(H-.42,2*H-.42):
-            for dy,dz in((-.10,0),(.10,0),(-.10,.30),(.10,.30),(0,0)): K.bar((-2.02,y+dy,zb+dz),(2.02,y+dy,zb+dz),.0115,8)
-            for x in np.arange(-1.95,1.96,.18): q=[(y-.125,zb-.02),(y+.125,zb-.02),(y+.125,zb+.32),(y-.125,zb+.32)]; [T_.bar((x,*q[i]),(x,*q[(i+1)%4]),.005,6) for i in range(4)]
+            for dy,dz in((-.10,0),(.10,0),(-.10,.30),(.10,.30),(0,0)): K.bar((-2.02,y+dy,zb+dz),(2.02,y+dy,zb+dz),.017,8)
+            for x in np.arange(-1.95,1.96,.18): q=[(y-.125,zb-.02),(y+.125,zb-.02),(y+.125,zb+.32),(y-.125,zb+.32)]; [T_.bar((x,*q[i]),(x,*q[(i+1)%4]),.008,6) for i in range(4)]
     for z in(H-.12,2*H-.12):
-        for y in np.arange(.2,4.5,.20): K.bar((-2.05,y,z),(2.05,y,z),.0075,6)
-        for x in np.arange(-2.0,2.01,.20): K.bar((x,.15,z+.016),(x,4.5,z+.016),.0075,6)
+        for y in np.arange(.2,4.5,.20): K.bar((-2.05,y,z),(2.05,y,z),.011,6)
+        for x in np.arange(-2.0,2.01,.20): K.bar((x,.15,z+.016),(x,3.28,z+.016),.011,6)
     K.make('Bars',rb,smooth=True); T_.make('Ties',rb,smooth=True); J.make('Knots',mat('TieW','3a3634',.45,.9),smooth=False); box('GrM',-2.1,2.1,.05,4.6,-.05,.02,fr)
     B=Kit(); rr_=np.random.default_rng(3); [B.bar((-1.6,1.5+.45*math.sqrt(q)*math.cos(a)*.4,.10+.05*math.sqrt(q)*abs(math.sin(a))*2),(1.5+rr_.normal(0,.05),1.5+.45*math.sqrt(q)*math.cos(a)*.4,.10+.05*math.sqrt(q)*abs(math.sin(a))*2),.010,6) for q,a in rr_.random((60,2))*(1,6.28)]; B.make('Bund',rb)
     # ---- left: formwork, props, scaffold

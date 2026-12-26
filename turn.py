@@ -15,17 +15,17 @@ elif K[0] in 'cv' and K[1:] in CELLS: own(inst(block_mesh(K[1:],FI),cem() if K[0
 elif K=='damok':    # solid tongue-and-groove block, stands on its bed
     w=.10; g_=.018; me=prism('Dm',[(-.2,0),(.2,0),(.2,.2),(-.2,.2)],w,None,.002); D.objects.remove(me)
     pts=[(-.05,-.2),(-.018,-.2),(-.010,-.2+g_),(.010,-.2+g_),(.018,-.2),(.05,-.2),(.05,.2),(.018,.2),(.010,.2+g_),(-.010,.2+g_),(-.018,.2),(-.05,.2)]; o=prism('Dm',pts,.2,None,.0025); o.rotation_euler=(0,math.pi/2,0); o.location=(0,0,.1); bpy.context.view_layer.update(); o.data.transform(o.matrix_world); o.matrix_world=Matrix(); m=o.modifiers.new('r','REMESH'); m.mode='VOXEL'; m.voxel_size=FI; s=o.modifiers.new('s','SMOOTH'); s.factor=.5; s.iterations=2; o.data.materials.append(vol()); own(o)
-elif K=='curb': own(prism('Curb',[(-.075,0),(.075,0),(.075,.30),(-.02,.30),(-.075,.235)],.50,smooth('CurbM',(.30,.295,.285),(.46,.45,.435)),.007)); rad=.42; hgt=.15
+elif K=='curb': own(prism('Curb',[(-.075,0),(.075,0),(.075,.30),(-.02,.30),(-.075,.235)],.50,smooth('CurbM',(.30,.295,.285),(.46,.45,.435)),.007)); rad=.35; hgt=.15
 elif K=='stop':
-    m=smooth('StopM',(.31,.31,.30),(.47,.465,.45)); rad=.78; hgt=.06
+    m=smooth('StopM',(.31,.31,.30),(.47,.465,.45)); rad=.64; hgt=.06
     for i,y in enumerate((-.13,.13)):
         o=prism(f'Stop{i}',[(-.10,0),(.10,0),(.10,.065),(.055,.125),(-.055,.125),(-.10,.065)],1.10,m,.007); own(o).location=(.10*i-.05,y,0)
         for x in(-.36,.36): own(cyl('Hole',(x+.10*i-.05,y,.1243),.013,.002,'Z',mat('HoleM','121212',.95),24))
 elif K=='lintel':
-    m=smooth('LinM',(.34,.33,.315),(.52,.505,.48)); st=mat('Steel','7a6a5d',.5,.8); rad=.72; hgt=.13
+    m=smooth('LinM',(.34,.33,.315),(.52,.505,.48)); st=mat('Steel','7a6a5d',.5,.8); rad=.60; hgt=.13
     for i,(x,y,z) in enumerate(((0,-.105,0),(0,.105,0),(.05,0,.142))): own(prism(f'L{i}',[(-.095,0),(.095,0),(.095,.135),(-.095,.135)],1.05,m,.006)).location=(x,y,z); [own(cyl('Rb',(x+s*.53,y+dy,z+.04),.006,.05,'X',st,12)) for s in(-1,1) for dy in(-.055,0,.055)]
 elif K=='rebar':
-    from stories import rebar,barm,tube,wire_; q=np.random.default_rng(3); hm=[barm(f'BM{i}',.25+.2*i) for i in range(3)]; me=rebar(.98,.0100,28,True); rad=.60; hgt=.06; k=0
+    from stories import rebar,barm,tube,wire_; q=np.random.default_rng(3); hm=[barm(f'BM{i}',.25+.2*i) for i in range(3)]; me=rebar(.98,.0100,28,True); rad=.50; hgt=.06; k=0
     for j in range(6):
         for i in range(9-j): own(inst(me,hm[k%3],(q.normal(0,.014),(i-(8-j)/2)*.0222,.0105+j*.0192),(q.uniform(0,6.28),0,0),name='B')); k+=1
     w=wire_('Wt')
@@ -33,7 +33,7 @@ elif K=='rebar':
         for d in(-.004,.0,.004): own(tube('Wb',[(x+d,(-1)**0*yy,zz) for yy,zz in ((-.098,.0),(.098,.0),(.104,.010),(.056,.112),(.040,.124),(-.040,.124),(-.056,.112),(-.104,.010),(-.098,.0))],.0016,w)[0])
         own(tube('Wt',[(x+.0022*math.cos(u*1.3),-.02+.05*u/16,.126+.0016*math.sin(u*1.3)+.0012*u) for u in range(17)],.0017,w)[0])
 elif K=='mesh':
-    from stories import rebar,barm; bm=[barm('BA',.30),barm('BB',.5)]; me=rebar(1.0,.0040,14,True); rad=.62; hgt=.04; q=np.random.default_rng(5)
+    from stories import rebar,barm; bm=[barm('BA',.30),barm('BB',.5)]; me=rebar(1.0,.0040,14,True); rad=.56; hgt=.04; q=np.random.default_rng(5)
     for s in range(7):
         z=.0045+s*.0165; ox,oy,an=q.normal(0,.006),q.normal(0,.006),q.normal(0,.006)
         for i in range(7): own(inst(me,bm[s%2],(ox,oy-.45+.15*i,z),(i+s,0,an),name='Wx')); own(inst(me,bm[(s+1)%2],(ox-.45+.15*i,oy,z+.0078),(i*2+s,0,math.pi/2+an),name='Wy'))
