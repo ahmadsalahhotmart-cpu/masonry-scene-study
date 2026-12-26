@@ -20,7 +20,7 @@ def rewind():
     go(N,upd)
 def site(): 
     grad('3f6f9f','e9c39a','5a4838',.62,(Vector((-.8,.5,.2)),'ffc98a',4.,.84)); S=sun_from((-.93,-.20,.34),7.5,'ffcf98',.7); hz=(tuple(lin('c79f80')[:3]),1000,.62); rm=rock_mat('Rock',haze=hz)
-    h0=lambda x,y:vss(60,330,np.hypot(x,y))*(rugged(x,y,8,.006)*85)-16; ridge('Hills',-900,900,20,900,240,160,lambda u,v:h0(u,v)-.2+vss(330,800,np.hypot(u,v))*rugged(u,v,9,.004)*170,rm); Y.town(900,4,46,420,h0,.0,lambda x,y:y<30)
+    h0=lambda x,y:vss(60,330,np.hypot(x,y))*(rugged(x,y,8,.006)*85)-16; ridge('Hills',-900,900,20,900,240,160,lambda u,v:h0(u,v)-.2+vss(330,800,np.hypot(u,v))*rugged(u,v,9,.004)*170,rm); Y.daytown(2600,4,48,420,h0,lambda x,y:y<30)
     fr=plaster('Fr','a39f97',.4,7); box('Slab',-4.2,4.2,-6,3.4,-.25,0,ground_mat('SlabM',(.20,.19,.18),(.36,.345,.325),1.2,.9,.5),.01); [box(f'Col{i}',x-.2,x+.2,-.2,.2,0,3.2,fr,.008) for i,x in enumerate((-2.15,2.15))]; box('Beam',-4.2,4.2,-.2,.2,2.95,3.3,fr,.01); [box(f'ColB{i}',x-.2,x+.2,3.0,3.4,0,3.2,fr,.008) for i,x in enumerate((-4,4))]
     r=np.random.default_rng(4); rb=mat('Rebar','4a382e',.6,.8); [cyl('Rb',(x+dx,dy,3.75),.009,1.0,'Z',rb,8) for x in(-2.15,2.15) for dx in(-.13,0,.13) for dy in(-.13,.13)]
     sc_=mat('Scaf','b9bdc0',.4,.9); [cyl('Sc',(x,.95,1.6),.024,3.6,'Z',sc_,16) for x in(-1.8,0,1.8)]; [cyl('Sh',(0,.95,z),.022,4.6,'X',sc_,16) for z in(1.0,2.0)]
@@ -60,10 +60,10 @@ def wall():
 def lay():
     N=44; site(); FI=.0040 if LQ else .0024; P,hole,ROW=wallset(FI); me=block_mesh('3',FI); cem=concrete('Cem','cement',True); n=len(P); sw=Swarm('W',[me],cem,n,1); r=np.random.default_rng(5); rn=r.normal(0,1,(n,6)); sw.set(P,np.stack([0*rn[:,0],0*rn[:,0],np.pi*(rn[:,5]>0)],1),np.ones(n)); g=G('MortM'); nn=g.noise(60,6,.7); g.bsdf(g.mix(nn,(.20,.19,.175),(.36,.345,.32)),0.,.95,g.bump(nn,.004)); mortar(P,hole,ROW,g.m)
     hx,_,hz_=hole; our=inst(me,concrete('Our','cement',True,mark=True),hole,name='Ours'); sq=mortar(np.array([hole]),hole,ROW,g.m); sd=[box(f'J{s}',hx+s*.205-.005,hx+s*.205+.005,-.099,.099,hz_-.09,hz_+.09,g.m) for s in(-1,1)]
-    k=700; cp=r.random((k,6)); cr=Swarm('Crumb',[stone_mesh(60+i,2,.3,8) for i in range(3)],stone_mat('CrM',(.20,.19,.175),(.40,.38,.35),0,.9,0.),k,1); du=Dust('Dust',30,dustmat('DustM','efe2cf',.16)); dp=r.random((30,5))
+    k=700; cp=r.random((k,6)); cr=Swarm('Crumb',[stone_mesh(60+i,2,.3,8) for i in range(3)],stone_mat('CrM',(.20,.19,.175),(.40,.38,.35),0,.9,0.),k,1); du=Dust('Dust',70,dustmat('DustM','cfc6b8',.045)); dp=r.random((70,5))
     a=(-.55,-1.95,1.42); ap=(-.40,-2.6,1.55); C=cams([(0,a,(hx,0,hz_+.02),36,1.6,(hx,-.1,hz_+.1)),(43,(-.62,-1.62,1.36),(hx,0,hz_),38,1.6,(hx,-.1,hz_))],[(0,ap,(hx,0,hz_+.06),36,1.6,(hx,-.1,hz_+.1)),(43,(-.42,-2.2,1.48),(hx,0,hz_+.04),38,1.6,(hx,-.1,hz_))],off=[(0,.12,0)],offP=[(0,0,-.12)])
     def upd(f):
         C(f); q=ss(0,30,f); s=ss(27,33,f); our.location=(hx,lerp(-.10,0,ss(0,16,f)),lerp(hz_+.34,hz_+.012,q)-.012*s); our.rotation_euler=(lerp(.10,0,ss(0,20,f)),lerp(-.05,0,ss(0,22,f)),lerp(.14,0,ss(0,18,f))); sq.scale=(1,lerp(.95,1.03,s),1); g_=max(0,(f-30)/25)
-        kk=np.maximum(0,g_-.10*cp[:,0]); z=hz_-.11-.06*cp[:,1]*0-4.9*kk*kk-.25*kk*cp[:,2]; cr.set(np.stack([hx-.22+.44*cp[:,3],-.105-.30*kk*cp[:,4],np.maximum(.004,z)],1),cp[:,:3]*6+kk[:,None]*12,(.0012+.0042*cp[:,5]**3)*(g_>0)); aa=np.clip(g_*1.8-.2*dp[:,0],0,1); du.set(np.stack([hx-.24+.48*dp[:,1],-.11-.22*aa*dp[:,2],hz_-.11+.10*(dp[:,3]-.5)-.05*aa],1),(.015+.11*aa)*(aa>0)*(1-aa)**.5)
+        kk=np.maximum(0,g_-.10*cp[:,0]); z=hz_-.11-.06*cp[:,1]*0-4.9*kk*kk-.25*kk*cp[:,2]; cr.set(np.stack([hx-.22+.44*cp[:,3],-.105-.30*kk*cp[:,4],np.maximum(.004,z)],1),cp[:,:3]*6+kk[:,None]*12,(.0012+.0042*cp[:,5]**3)*(g_>0)); aa=np.clip(g_*1.8-.2*dp[:,0],0,1); du.set(np.stack([hx-.30+.60*dp[:,1],-.11-.26*aa*dp[:,2],hz_-.11+.16*(dp[:,3]-.5)-.07*aa],1),(.03+.15*aa)*(aa>0)*(1-aa)**.5)
     go(N,upd)
 {'rewind':rewind,'wall':wall,'lay':lay}[SHOT]()

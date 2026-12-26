@@ -34,7 +34,7 @@ def cells(n,seed):
         me=D.meshes.new(f'Cell{i}'); bm.to_mesh(me); bm.free(); me.shade_smooth(); me.set_sharp_from_angle(angle=.5); out.append((me,np.array(c)))
     return out
 def crush():
-    N=64; lights(); ram=rig(); sol=concrete('Sol','cement',True); b=inst(block_mesh('solid',FI),sol,(0,0,.10)); cm=concrete('Chip','cement'); Q=[(inst(me,cm,(0,0,.10),name='Cell'),c) for me,c in cells(70,5)]; rs=rng.normal(0,1,(len(Q),6)); BR=46
+    N=64; lights(); ram=rig(); sol=concrete('Sol','cement',True); b=inst(block_mesh('solid',FI),sol,(0,0,.10)); cm=concrete('Chip','cement'); Q=[(inst(me,cm,(0,0,.10),name='Cell'),c) for me,c in cells(70,5)]; rs=rng.normal(0,1,(len(Q),6)); BR=46; OUT=[abs(c[0])*(1+1.1*.42*.6)>.185 for _,c in Q]
     n=2600; S=[stone_mesh(60+i,2,.35,8) for i in range(5)]; ch=Swarm('Chips',S,stone_mat('Grain',(.15,.148,.143),(.40,.38,.35),0,.85,0.),n,1); cp=rng.random((n,7)); sd=np.where(cp[:,0]<.5,-1,1); du=Dust('Dust',90,dustmat('DustM','e6dccb',.24)); dp=rng.random((90,6)); ds=np.where(dp[:,0]<.5,-1,1)
     L=CA['L'][-1]; P=CA['P'][-1]; C=cams([(0,*L[1:]),(BR,(-.38,-1.13,.205),(0,0,.12),42,4,(0,-.05,.12)),(63,(-.36,-1.10,.20),(0,0,.12),42,4,(0,-.05,.12))],[(0,*P[1:]),(63,(-.46,-1.62,.28),(0,0,.14),42,4,(0,-.05,.12))],off=[(0,.13,0)],offP=[(0,0,-.12)])
     def upd(f):
@@ -42,9 +42,10 @@ def crush():
         kit.CAM.location+=Vector((math.sin(f*2.9),0,math.cos(f*3.7)))*(sh*.7+.007*math.exp(-g*9)*(g>0)*math.sin(f*2.4))
         ram.location.z=lerp(.012,.0,ss(0,6,f))-.0010*cr-.026*br; b.hide_render=f>=28
         for i,(o,c) in enumerate(Q):
-            o.hide_render=f<28; edge=abs(c[0])/.2; face=abs(c[1])/.05; top=1-abs(c[2])/.1; w=(.25+.75*top)*(.3+.7*max(edge,face)); dr=Vector((c[0]*1.1+rs[i,0]*.02,c[1]*4+rs[i,1]*.03,0)); q=.0011*cr*w; off=dr*(q/.05)*1.0+dr*(.42*w*br)*(1+.5*rs[i,2]); fz=-min(.5*9.8*(max(0,g-.02))**2*(w>.52),.10+c[2]-.012) if g>0 else 0
+            o.hide_render=f<28; edge=abs(c[0])/.2; face=abs(c[1])/.05; top=1-abs(c[2])/.1; w=(.25+.75*top)*(.3+.7*max(edge,face)); dr=Vector((c[0]*1.1+rs[i,0]*.02,c[1]*4+rs[i,1]*.03,0)); q=.0011*cr*w; off=dr*(q/.05)*1.0+dr*(.42*w*br)*(1+.5*rs[i,2]); fz=-min(.5*9.8*(max(0,g-.02))**2*(w>.52 or edge>.72),(.10+c[2]-.012)+(.085 if OUT[i] else 0)) if g>0 else 0
+            if OUT[i]: off+=Vector((math.copysign(max(.272+.012*math.sin(i*2.3)-abs(c[0]+off.x),0),c[0]),-.03-.05*abs(math.sin(i*1.7)),0))*br
             o.location=Vector((0,0,.10))+off+Vector((0,0,fz-.012*br*(1-abs(c[2])/.2))); o.rotation_euler=[rs[i,3+k]*(.006*cr*w+.34*w*br+.5*(fz<-.02)) for k in range(3)]
-        v=np.stack([(cp[:,1]-.5)*2.4+(cp[:,2]-.5),sd*(.3+1.9*cp[:,3]),.2+1.2*cp[:,4]],1); q=np.maximum(0,g-.04*cp[:,5]); p=np.stack([(cp[:,1]-.5)*.38,sd*.05,.03+.15*cp[:,2]],1)+v*q[:,None]; p[:,2]-=4.9*q*q; p[:,2]=np.maximum(p[:,2],np.where(np.hypot(p[:,0],p[:,1])<.23,.004,-.355)); pre=(cp[:,6]<.05*cr)
+        v=np.stack([(cp[:,1]-.5)*2.4+(cp[:,2]-.5),sd*(.3+1.9*cp[:,3]),.2+1.2*cp[:,4]],1); q=np.maximum(0,g-.04*cp[:,5]); p=np.stack([(cp[:,1]-.5)*.38,sd*.05,.03+.15*cp[:,2]],1)+v*q[:,None]; p[:,2]-=4.9*q*q; p[:,2]=np.maximum(p[:,2],np.where(np.hypot(p[:,0],p[:,1])<.23,.004,np.where((abs(p[:,0])<.46)&(abs(p[:,1])<.26),-.083,-.355))); pre=(cp[:,6]<.05*cr)
         ch.set(p,cp[:,:3]*6+q[:,None]*20*cp[:,3:6],(.0014+.0075*cp[:,6]**5)*(g>0))
         a=np.clip(g*1.5-.15*dp[:,5],0,1); du.set(np.stack([(dp[:,1]-.5)*(.4+.6*a),ds*(.06+.42*a**.6*dp[:,2]),.10+(dp[:,3]-.5)*.16+.16*a*dp[:,4]],1),(.03+.24*a**.6)*(a>0)*(1-.45*vss(.5,1,a)))
     go(N,upd)
