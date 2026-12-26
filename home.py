@@ -10,7 +10,7 @@ def art(e):
     d=g.ma('SQRT',g.add(g.ma('POWER',g.sub(u,.64),2.),g.ma('POWER',g.mul(g.sub(v,.76),h/w),2.))); c=g.mix(g.mul(g.rng(d,.092,.088),g.rng(v,.60,.64)),c,(.78,.30,.10)); g.bsdf(c,0.,.55,spec=.4)
     m=.135*w; y=a[1]-.0015; o=mesh('ArtP',[(a[0]+m,y,a[2]+m),(b[0]-m,y,a[2]+m),(b[0]-m,y,b[2]-m),(a[0]+m,y,b[2]-m)],[(0,1,2,3)],g.m); uv=o.data.uv_layers.new(); [setattr(uv.data[i],'uv',q) for i,q in enumerate(((0,0),(1,0),(1,1),(0,1)))]; print('ART',a.round(3),b.round(3))
 def room():
-    heaven('kiara_1_dawn',165,.20,.22,(.55,.72,1.10)); hz=(tuple(lin('3d4c6c')[:3]),2600,.22); rm=crag('Rock',26,haze=hz); h0=lambda x,y:vss(60,330,np.hypot(x,y))*(rugged(x,y,8,.006)*85)-13
+    heaven('kiara_1_dawn',165,.20,.22,(.55,.72,1.10)); hz=(tuple(lin('3d4c6c')[:3]),2600,.22); rm=crag('Rock',26,tint=(.74,.69,.64),sat=.40,haze=hz); h0=lambda x,y:vss(60,330,np.hypot(x,y))*(rugged(x,y,8,.006)*85)-13
     ridge('Near',-440,-20,-440,440,200,300,lambda u,v:h0(u,v)-.2,rm); range_('Hills',15,13000,340,rm,-2100,-330,-900,1300,500,700,(.28,.22),z=-6); Y.town(1300,4,40,430,h0,1.2,lambda x,y:x>-24)
     # wall of real blocks behind the plaster
     P=[];near=[]

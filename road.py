@@ -2,7 +2,7 @@
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from base import *
 import yardkit as Y
 N=130; rng=np.random.default_rng(12); GL=Vector((-.42,1,.10)); SK=heaven('goegap_road',112.8,.80,.85); sun_from((-.42,1,.20),13,'ffc48c',.8)
-hz=(tuple(lin('d9a684')[:3]),5200,.62); rm=crag('Rock',30,haze=hz)
+hz=(tuple(lin('d9a684')[:3]),5200,.62); rm=crag('Rock',30,tint=(.74,.69,.64),sat=.42,haze=hz)
 range_('HillsN',15,13000,300,rm,-900,900,-200,2100,720,860,(.25,.12),shape=lambda x,y:vss(26,240,np.abs(x-1.8)),z=-.6)
 br=np.random.default_rng(3); q=br.uniform((-1,-60),(1,420),(420,2)); boulders('Bo',[(1.8+math.copysign(10.5+34*abs(a)**1.6,a),b,-.05) for a,b in q],1.5,4)
 g=G('Asph'); P=g.n('NewGeometry').outputs['Position']; x,y,z=g.xyz(P); n=g.noise(1.1,6,.6,v=P); gr=g.noise(210,3,.6,v=P); tr=g.mul(g.line(g.sub(x,.9),3.6,1.3),.22); as_=g.mix(g.rng(n,.42,.58),tx(g,'asphalt_pit_lane','Diffuse',tmap(g,P,1/1.6),False),tx(g,'asphalt_pit_lane','Diffuse',tmap(g,P,1/2.3,(.3,.2,0),.8),False)); c=hs(g,as_,.5,g.rng(g.noise(.25,6,.65,v=P),.3,.7,.80,1.35,False)); ck=tx(g,'asphalt_02','Displacement',tmap(g,P,1/5.5),False); c=g.mix(g.mul(g.rng(g.xyz(ck)[0],.30,.18),.6),c,(.012,.012,.012)); c=g.mix(tr,c,(.018,.018,.019)); dash=g.mul(g.mx(g.at(x,3.6,.09),g.at(x,0.,.09)),g.rng(g.ma('PINGPONG',y,5.625),2.7,2.8)); ln=g.mx(dash,g.mx(g.at(x,-3.7,.10),g.at(x,7.3,.10))); c=g.mix(g.mul(ln,g.rng(g.noise(9,6,.7,v=P),.30,.42)),c,(.74,.73,.70)); g.bsdf(c,0.,g.sub(.97,g.mul(tr,.35)),g.bump(g.mul(gr,.003),1.,.8),spec=.22)
