@@ -1,19 +1,24 @@
 # press: the solid block between the plates. crush: the load climbs until it gives way. fire: flames on one side of the wall, a quiet room on the other.
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from base import *
 FI=.0030 if LQ else .0016; rng=np.random.default_rng(6)
-def metal(nm,a,b,r=.25,st=(1,1,16),dirt=.15):
-    g=G(nm); n=g.noise(4,6,.65); s=g.noise(6,5,.7,st=st); k=g.rng(g.noise(9,8,.72),.62,.75); c=g.mix(g.rng(n,.3,.7),a,b); c=g.mix(g.mul(k,dirt*3),c,(.30,.285,.26)); g.bsdf(c,g.sub(1.,g.mul(k,dirt*3)),g.add(r,g.add(g.mul(g.sub(s,.5),.22),g.mul(k,.3*dirt*3))),g.bump(g.mul(s,.0006),1.,.8)); return g.m
+def metal(nm,a,b,r=.25,st=None,dirt=.15): return steel(nm,a,b,r,dirt)
 def rig():
-    ST=metal('Tool',(.30,.29,.28),(.62,.60,.57)); PA=mat('Paint','0c3f3b',.34,0,Coat_Weight=.4); CH=mat('Chrome','dfe3e6',.07,1.); DK=metal('Dark',(.05,.05,.05),(.15,.15,.145),.4)
+    ST=metal('Tool',(.30,.29,.28),(.62,.60,.57)); PA=steel('Paint',(.2,.2,.2),(.45,.44,.42),.4,.10,(.012,.085,.080)); CH=mat('Chrome','dfe3e6',.07,1.); DK=metal('Dark',(.05,.05,.05),(.15,.15,.145),.4)
     box('Base',-.46,.46,-.26,.26,-.36,-.085,PA,.02); cyl('Low',(0,0,-.055),.245,.06,'Z',ST,128,bevel=.004); cyl('Low2',(0,0,-.0125),.232,.025,'Z',ST,128,bevel=.002); [cyl(f'Ring{i}',(0,0,.0004),.03+.028*i,.0006,'Z',DK,96) for i in range(0)]
     for sx in(-1,1):
         for sy in(-1,1): cyl(f'C{sx}{sy}',(sx*.36,sy*.17,.32),.030,1.0,'Z',CH,64); cyl(f'N{sx}{sy}',(sx*.36,sy*.17,-.07),.052,.03,'Z',ST,6)
     e=D.objects.new('Ram',None); sc.collection.objects.link(e); H=[cyl('Up',(0,0,.2255),.232,.05,'Z',ST,128,bevel=.004),lathe('Ball',[(0,.30),(.05,.298),(.10,.288),(.14,.272),(.165,.2505)],(0,0,0),ST,96),cyl('RamR',(0,0,.52),.088,.46,'Z',CH,96)]
     for o in H: o.parent=e
-    box('Crown',-.46,.46,-.26,.26,.72,1.02,PA,.02); cyl('Gland',(0,0,.71),.13,.05,'Z',ST,64,bevel=.004); return e
+    box('Crown',-.46,.46,-.26,.26,.72,1.02,PA,.02); cyl('Gland',(0,0,.71),.13,.05,'Z',ST,64,bevel=.004); RB=mat('Rubber','0d0d0e',.62)
+    bolts('GB',[(.108*math.cos(a),.108*math.sin(a),.684) for a in np.linspace(0,2*math.pi,9)[:-1]],.010,CH,'Z'); bolts('BB',[(x,-.262,z) for x in np.linspace(-.40,.40,7) for z in(-.13,-.31)],.012,CH); weld('LW',(-.455,-.262,-.092),(.455,-.262,-.092),.005,ST); [box(f'BR{i}',x-.009,x+.009,-.285,-.255,-.345,-.10,PA,.003) for i,x in enumerate((-.333,-.2,.2,.333))]
+    [hose(f'LH{i}',[(sx*.13,.02,.70),(sx*.22,-.02,.60),(sx*.31,.06,.62),(sx*.33,.10,.74)],.011,RB,CH) for i,sx in enumerate((-1,1))]
+    cyl('DialB',(.31,-.275,-.20),.052,.03,'Y',CH,64,bevel=.004); cyl('DialF',(.31,-.2915,-.20),.045,.002,'Y',mat('DialW','e9e7df',.4),64); [box('Tick',.31+.038*math.sin(a)-.001,.31+.038*math.sin(a)+.001,-.2932,-.2925,-.20+.038*math.cos(a)-.003,-.20+.038*math.cos(a)+.003,RB) for a in np.linspace(-2.3,2.3,13)]; nd=box('Needle',-.0012,.0012,-.2945,-.2935,-.006,.034,mat('Ned','b3201a',.4)); nd.location=(.31,0,-.20); e['needle']=1
+    for sx in(-1,1): box(f'Gu{sx}',sx*.43-.006,sx*.43+.006,-.19,.19,-.02,.62,mat('Perspex','dfe9ec',.05,0,Transmission_Weight=1.,IOR=1.02)) if False else None
+    return e
 def lights(k=1.):
-    grad('0b1214','131c1d','050607',.45); box('Bench',-3,3,-2,3,-.40,-.36,mat('BenchM','15191a',.35),.0); wl=mat('WallM','20302f',.7); box('BackW',-5,5,2.6,2.7,-.4,3,wl)
-    area('Key',(-1.2,-1.5,1.1),(0,0,.1),66*k,'fff0dd',.5); area('Rim',(1.3,.9,.8),(0,0,.1),70*k,'8fe6dc',.4,1.); area('RimL',(-1.3,1.0,.5),(0,0,.1),46*k,'ffc68d',.35,1.); area('WallG',(-.6,1.6,.2),(-.6,2.6,.7),26*k,'2fb7a8',1.2); area('Soft',(.6,-2.2,.3),(0,0,.1),14*k,'dfeaf2',1.)
+    workshop('machine_shop_02',.30*k,HR,seen=.42,fl=-1.25); BN=steel('BenchM',(.05,.05,.052),(.17,.165,.16),.42,.35); box('Bench',-1.5,1.5,-.75,.85,-.40,-.362,BN,.006); [box(f'BL{sx}{y}',sx*1.40-.04,sx*1.40+.04,y-.04,y+.04,-1.25,-.40,BN,.006) for sx in(-1,1) for y in(-.65,.75)]
+    area('Key',(-1.2,-1.5,1.1),(0,0,.1),52*k,'fff0dd',.42); area('Rim',(1.3,.9,.8),(0,0,.1),52*k,'cfe6f2',.4,1.); area('RimL',(-1.3,1.0,.5),(0,0,.1),40*k,'ffc68d',.35,1.)
+HR=int(os.environ.get('HR','0'))
 CA=dict(L=[(0,(.55,-.62,.30),(0,0,.12),50,2.8,(0,-.05,.12)),(24,(.02,-1.05,.24),(0,0,.12),44,3.2,(0,-.05,.12)),(47,(-.42,-1.22,.22),(0,0,.125),42,4,(0,-.05,.12))],P=[(0,(.55,-.80,.34),(0,0,.12),46,2.8,(0,-.05,.12)),(24,(.02,-1.6,.30),(0,0,.12),44,3.2,(0,-.05,.12)),(47,(-.50,-1.72,.30),(0,0,.14),42,4,(0,-.05,.12))])
 def press():
     N=48; lights(); ram=rig(); sol=concrete('Sol','cement',True); b=inst(block_mesh('solid',FI),sol,(0,0,.10),(0,0,.0)); C=cams(CA['L'],CA['P'],off=[(0,0,0),(28,.13,0)],offP=[(0,0,0),(28,0,-.12)])
@@ -52,26 +57,26 @@ def crush():
 def flame(nm,s=1.):
     """Fire painted on a card: noise rushing upward, thin at the tips, hot at the root."""
     m=new(nm); nt=m.node_tree; nt.nodes.clear(); g=G(nm); g.t.nodes.remove(g.tc); g.tc=g.t.nodes.new('ShaderNodeTexCoord'); uv=g.tc.outputs['UV']; u,v,_=g.xyz(uv); T=g.t.nodes.new('ShaderNodeValue'); T.name='T'; r=g.mul(g.n('ObjectInfo').outputs['Random'],37.)
-    x=g.add(g.mul(u,2.2),r); y=g.sub(g.mul(v,1.5),g.mul(T.outputs[0],1.55)); w=g.noise(1.3,3,.5,v=g.vec(x,g.sub(g.mul(v,1.1),g.mul(T.outputs[0],.95)),g.mul(T.outputs[0],.35))); x2=g.add(x,g.mul(g.sub(w,.5),g.add(.35,g.mul(v,1.5)))); n=g.noise(2.0,6,.56,v=g.vec(x2,y,g.add(r,g.mul(T.outputs[0],.55))))
-    edge=g.mul(g.rng(u,0,.22),g.rng(u,1,.78)); k=g.sub(g.add(n,g.mul(edge,.42)),g.add(.40,g.mul(v,.62))); a=g.mul(g.rng(k,.0,.17),edge); hot=g.rng(k,.02,.36); R=g.n('ValToRGB',{0:hot}); e=R.color_ramp.elements; e[0].color=(.42,.030,.002,1); e[1].color=(1,.62,.20,1); q=e.new(.42); q.color=(1,.19,.018,1)
+    x=g.add(g.mul(u,2.2),r); y=g.sub(g.mul(v,1.5),g.mul(T.outputs[0],1.55)); w=g.noise(1.3,3,.5,v=g.vec(x,g.sub(g.mul(v,1.1),g.mul(T.outputs[0],.95)),g.mul(T.outputs[0],.35))); x2=g.add(x,g.mul(g.sub(w,.5),g.add(.35,g.mul(v,1.5)))); n=g.noise(2.6,9,.60,v=g.vec(x2,y,g.add(r,g.mul(T.outputs[0],.55))))
+    edge=g.mul(g.rng(u,0,.22),g.rng(u,1,.78)); k=g.sub(g.add(n,g.mul(edge,.42)),g.add(.40,g.mul(v,.62))); a=g.mul(g.rng(k,.0,.17),edge); hot=g.rng(k,.02,.36); R=g.n('ValToRGB',{0:hot}); e=R.color_ramp.elements; e[0].color=(.36,.018,.001,1); e[1].color=(1,.50,.11,1); q=e.new(.42); q.color=(1,.13,.008,1); q=e.new(.72); q.color=(1,.29,.035,1)
     em=g.n('Emission',{'Color':R.outputs[0],'Strength':g.mul(g.add(.7,g.mul(g.ma('POWER',hot,1.6),7.)),s)}); tr=g.n('BsdfTransparent'); mx=g.n('MixShader',{0:g.mul(a,.82)}); g.L(tr.outputs[0],mx.inputs[1]); g.L(em.outputs[0],mx.inputs[2]); g.L(mx.outputs[0],g.out.inputs[0]); return g.m,T
 def fire():
-    N=124; grad('0a0d12','14171c','050505',.25); fm,T=flame('Flame',.72); cem=concrete('Cem'); vol=concrete('Vol','volcanic'); mor=mat('Mortar','5d5952',.95)
+    N=124; grad('0a0d12','14171c','050505',.25); fm,T=flame('Flame',.40); cem=concrete('Cem'); vol=concrete('Vol','volcanic'); mor=concrete('Mortar','cement',amt=.8,vary=0)
     low={k:block_mesh(k) for k in('3',)}; low['b']=low['3'].copy(); P1=[];P2=[]
     for r in range(9):      # left half grey, right half black, toothed where they meet
         for i in range(-6,7):
             x=i*.41+(r%2)*.205
             if abs(x)<2.46: (P1 if x<0.05 else P2).append((x,0,.10+r*.21))
     for nm,P,m,lk in(('W1',P1,cem,'3'),('W2',P2,vol,'b')): q=np.array(P); w=Swarm(nm,[low[lk]],m,len(q),1); R=rng.normal(0,.006,(len(q),3)); R[:,2]+=np.pi*(rng.random(len(q))<.5); w.set(q,R,np.ones(len(q)))
-    [box(f'Mo{r}',-2.5,2.5,-.088,.088,.198+r*.21,.2125+r*.21,mor) for r in range(8)]
-    box('Mid',-2.44,2.44,-.028,.028,0,1.885,mor); hot=ground_mat('Hot',(.03,.025,.022),(.10,.085,.07),2.); box('FlF',-7,7,.12,8,-.05,0,hot); wd=wood('Parq','4a2f1b','85572f',(1.5,16,16),.28); [box(f'Pq{i}',-6,6,-.10-.14*(i+1)+.0015,-.10-.14*i-.0015,-.05,.0,wd) for i in range(28)]
+    box('Mid',-2.47,2.47,-.0915,.0915,0,1.885,mor); fr=concrete('Frame','cement',amt=.7,vary=0); [box(f'Colm{s}',min(s*2.44,s*2.80),max(s*2.44,s*2.80),-.17,.17,0,2.0,fr,.008) for s in(-1,1)]; box('Beam',-3.52,3.52,-.17,.17,1.884,2.12,fr,.008); rw=paintw('RoomW','white_rough_plaster',1.6,(1.0,.93,.84),.002); [box(f'Fil{s}',min(s*2.79,s*3.52),max(s*2.79,s*3.52),-.12,.12,0,1.9,rw) for s in(-1,1)]; [box(f'RoomS{s}',min(s*3.5,s*3.7),max(s*3.5,s*3.7),-9,.17,0,2.7,rw) for s in(-1,1)]; [box(f'Sk{s}',min(s*3.485,s*3.5),max(s*3.485,s*3.5),-9,-.12,0,.09,mat('SkM','3a2b20',.4),.003) for s in(-1,1)]
+    floor('FlF',-7,7,.17,9,soil('Hot','brushed_concrete',2.2,(.16,.13,.115),.01,.6),0.); floor('Pq',-7,7,-9,-.17,kit.pbr('Parq','herringbone_parquet',1/1.5,coord='World',rough=.75,val=.75,sat=.8),0.); bw=soil('Burnt','brushed_concrete',2.,(.30,.22,.18),.02,.6); bw=concrete('Burnt2','volcanic'); box('BackF',-5,5,3.9,4.1,0,4.2,bw); [box(f'SideF{s}',s*3.6-.1,s*3.6+.1,.17,4.,0,4.2,bw) for s in(-1,1)]
     try:
-        place('modern_arm_chair_01',(-1.15,-.80,0),25); place('side_table_01',(-.35,-.55,0),0); place('potted_plant_01',(1.45,-.55,0),20,1.); place('desk_lamp_arm_01',(-.35,-.55,.55),200,.9)
+        place('modern_arm_chair_01',(-1.15,-.80,0),25); place('side_table_01',(-.35,-.55,0),0); place('potted_plant_01',(1.45,-.55,0),20,1.); lathe('LmpB',[(.0,0),(.075,.0),(.082,.02),(.045,.06),(.035,.14),(.05,.20),(.02,.25),(.012,.30)],(-.35,-.55,.555),mat('LampB','7a5a3a',.35),64); lathe('LmpS',[(.15,.27),(.105,.50)],(-.35,-.55,.555),fabric('Shade','f0dcb8',700,.75),72)
     except Exception as x: print('Error: furniture',x)
-    point('LampP',(-.35,-.62,1.12),40,'ffcf96',.06); point('LampQ',(-1.7,-1.0,1.9),40,'ffd9a8',.2); area('Cool',(-1.5,-4.4,3.0),(0,-.2,.8),330,'cfdcf0',2.4); 
+    point('LampP',(-.35,-.55,.93),58,'ffc284',.06); point('LampQ',(-1.7,-1.0,1.9),40,'ffd9a8',.2); area('Cool',(-3.2,-3.4,2.5),(.6,-.1,.8),170,'cfdcf0',1.3); 
     cards=[]
-    for k in range(16 if not LQ else 12): 
-        y=.42+.16*k; hgt=rng.uniform(1.7,2.7); wdt=rng.uniform(1.5,2.4); o=plane(f'Fl{k}',(0,0,0),wdt,hgt,fm); o.location=(rng.uniform(-2.2,2.2),y,hgt/2-.05); o.visible_shadow=False; cards.append(o)
+    for k in range(20 if not LQ else 12): 
+        y=.42+.13*k; hgt=rng.uniform(1.7,2.7); wdt=rng.uniform(1.5,2.4); o=plane(f'Fl{k}',(0,0,0),wdt,hgt,fm); o.location=(rng.uniform(-2.2,2.2),y,hgt/2-.05); o.visible_shadow=False; cards.append(o)
     FL=[point(f'FP{i}',(-1.8+1.2*i,.75,.7),150,'ff7a22',.35) for i in range(4)]; tops=area('FT',(0,1.6,2.7),(0,0,1.9),120,'ff8a35',2.2,1.); tops.visible_glossy=False
     n=700; ep=rng.random((n,6)); em=Swarm('Ember',[stone_mesh(5,1,.2,3)],emit('EmberM','ff8a30',26),n,1); em.o.visible_shadow=False
     C=cams([(0,(-.9,3.2,.95),(-.1,0,.95),30,3.2,(0,.1,1)),(24,(-1.3,2.3,2.5),(0,-.1,1.25),26,4,(0,0,1.5)),(65,(-.95,-4.3,2.75),(.05,.1,1.22),27,5.6,(0,-.1,1.2))],[(0,(-.9,3.4,.95),(-.1,0,.95),26,3.2,(0,.1,1)),(24,(-1.3,2.3,2.7),(0,-.1,1.25),24,4,(0,0,1.5)),(65,(-.8,-5.2,3.0),(.05,.05,1.30),27,5.6,(0,-.1,1.2))],off=[(0,0,0),(40,.09,0)],offP=[(0,0,0),(40,0,-.10)])

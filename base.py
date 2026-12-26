@@ -187,3 +187,117 @@ def go(n,upd,labels=None):
         p=f'{d}/{f:04d}.jpg'
         if os.path.exists(p): continue
         at(f); sc.render.filepath=p+'.tmp.jpg'; bpy.ops.render.render(write_still=True); os.replace(p+'.tmp.jpg',p); print('FRAME',nm,f,n,round(time.time()-t0),flush=True)
+# ---------------------------------------------------------------- the scanned look: photographed surfaces instead of painted noise (these replace the early versions above)
+K_GC=(1/.252,1/.232,1/.212); K_RC=(1/.146,1/.133,1/.116)      # brings each scan to a mean of 1, so the tint alone sets the tone
+def tx(g,id,k,vec,box=True,blend=.25):
+    t=g.t.nodes.new('ShaderNodeTexImage'); t.image=D.images.load(f'{kit.AS}/tex/{id}_{k}.jpg',check_existing=True); t.image.colorspace_settings.name='sRGB' if k=='Diffuse' else 'Non-Color'
+    if box: t.projection='BOX'; t.projection_blend=blend
+    g.L(vec,t.inputs[0]); return t.outputs[0]
+def tmap(g,vec,s,loc=(0,0,0),rot=0.): return g.n('Mapping',{0:vec,'Location':loc,'Rotation':(0,0,rot),'Scale':(s,s,s) if isinstance(s,(int,float)) else s}).outputs[0]
+def hs(g,c,sat=1.,val=1.): return g.n('HueSaturation',{'Saturation':sat,'Value':val,'Color':c}).outputs[0]
+def gain(g,c,k): return g.mix(1.,c,tuple(k) if isinstance(k,(tuple,list)) else (k,k,k),'MULTIPLY')
+def vadd(g,a,b): return g.n('VectorMath',{0:a,1:b},operation='ADD').outputs[0]
+def concrete(name,kind='cement',true=False,wet=0,mark=False,amt=1.,mk=1.,vary=1.):
+    """Pressed block: a photographed sandy concrete, real pits and grit, worn edges. kind: cement | volcanic. mark: sprayed teal band."""
+    g=G(name); V=kind=='volcanic'; rnd=g.n('ObjectInfo').outputs['Random']; P=g.P; Q=vadd(g,P,g.vec(g.mul(rnd,3.17),g.mul(rnd,7.31),g.mul(rnd,5.93)))
+    a=tmap(g,Q,1/.58); b=tmap(g,Q,1/.93,(.31,.17,.4),.6); f=g.rng(g.noise(4.5,4,.6,v=Q),.40,.60)
+    ca=tx(g,'gravel_concrete','Diffuse',a); cb=tx(g,'granular_concrete','Diffuse',b); bw=lambda q,k:g.mul(g.n('RGBToBW',{0:q}).outputs[0],k); ha,hb=bw(ca,2.05),bw(cb,3.6)      # the grains themselves are the relief: the height scans are 8-bit and would draw contour lines
+    cA=gain(g,hs(g,ca,.38),K_GC); cB=gain(g,hs(g,cb,.45),K_RC); c=g.mix(f,cA,cB); h=g.add(g.mul(ha,g.sub(1.,f)),g.mul(hb,f))
+    warp=vadd(g,Q,g.n('VectorMath',{0:g.n('TexNoise',{'Vector':Q,'Scale':160.,'Detail':2.}).outputs[1],'Scale':.004},operation='SCALE').outputs[0])
+    vo=g.n('TexVoronoi',{'Vector':warp,'Scale':150. if V else 175.}); d=vo.outputs[0]; r1,r2,r3=g.xyz(vo.outputs[1]); pit=g.mul(g.rng(d,g.add(.16,g.mul(r3,.30)),.05),g.rng(r1,.70 if V else .84,.72 if V else .86)); grit=g.mul(g.rng(d,g.add(.24,g.mul(r3,.34)),.10),g.rng(r2,.70,.74)); big=g.noise(3.2,5,.6,v=Q); mid=g.noise(34,5,.62,v=Q)
+    base=(.050,.045,.044) if V else (.235,.228,.214); c=gain(g,c,base); c=g.mix(g.mul(grit,.55),c,g.mix(r3,tuple(x*.55 for x in base),tuple(min(1,x*1.75) for x in base))); c=g.mix(g.mul(pit,.72),c,tuple(x*.22 for x in base)); c=g.mix(g.mul(g.rng(big,.42,.75),.22),c,tuple(x*1.45 for x in base)); c=g.mix(g.mul(g.rng(mid,.52,.75),.20),c,tuple(x*.62 for x in base))
+    c=hs(g,c,1.,g.rng(rnd,0,1,1-.17*vary,1+.17*vary,False)); r=g.sub(.95,g.mul(grit,.12)); pt=g.n('NewGeometry').outputs['Pointiness']
+    if true: c=g.mix(g.mul(g.rng(pt,.515,.57),.34),c,tuple(min(1,x*1.7) for x in base)); c=g.mix(g.mul(g.rng(pt,.485,.44),.45),c,tuple(x*.45 for x in base))
+    if wet: c=g.mix(wet,c,gain(g,c,.36)); r=g.sub(r,g.mul(g.rng(mid,.35,.65),.50*wet))
+    if mark:
+        x,y,z=g.xyz(); m=g.mul(g.rng(g.add(g.ma('ABSOLUTE',z),g.mul(g.sub(g.noise(26,5,.7),.5),.010)),.0350,.0325),g.rng(g.sub(g.add(h,g.mul(g.noise(9,5,.6),.30)),g.mul(pit,.5)),.22,.42)); m=g.mul(g.mul(m,mk),g.mx(g.rng(g.ma('ABSOLUTE',x),.176,.180),g.rng(g.ma('ABSOLUTE',y),.0895,.0915))); tl=tuple(lin(TEAL)[:3]); c=g.mix(g.mul(m,.93),c,g.mix(g.rng(mid,.3,.7),tuple(k*.72 for k in tl),tl)); r=g.sub(r,g.mul(m,.38))
+    H=g.add(g.mul(g.sub(h,.5),.0046*amt),g.add(g.mul(g.sub(mid,.5),.0022*amt),g.add(g.mul(pit,-.0021*amt),g.mul(grit,.0003*amt))))
+    if true: chip=g.mul(g.rng(pt,.512,.56),g.rng(g.noise(48,4,.65,v=Q),.50,.66)); H=g.sub(H,g.mul(chip,.0034*amt)); g.bsdf(c,0.,r,g.bump(g.noise(900,2,.6,v=Q),.0004,.5),spec=.32); q=g.n('Displacement',{'Height':H,'Midlevel':0.,'Scale':1.}); g.L(q.outputs[0],g.out.inputs['Displacement']); g.m.displacement_method='BOTH'
+    else: g.bsdf(c,0.,r,g.bump(H,1.,.95),spec=.32)
+    g.m['k']=1; return g.m
+def soil(name,id='dry_ground_rocks',m=3.2,tint=(1,1,1),bump=.05,sat=.8,val=1.,id2=None,rough=1.,far=(18,90),patch=None):
+    """Ground from a scan. Two turned copies melt into each other so no tile is ever seen repeating; far away it settles into broad tones. patch=(colour, amount): darker stains."""
+    g=G(name); P=g.n('NewGeometry').outputs['Position']; a=tmap(g,P,1/m); b=tmap(g,P,1/(m*1.43),(.37,.21,0),.93); f=g.rng(g.noise(.55/m*2,5,.62,v=P),.44,.56); i2=id2 or id
+    c=g.mix(f,tx(g,id,'Diffuse',a,False),tx(g,i2,'Diffuse',b,False)); h=g.xyz(g.mix(f,tx(g,id,'Displacement',a,False),tx(g,i2,'Displacement',b,False)))[0]; r=g.xyz(g.mix(f,tx(g,id,'Rough',a,False),tx(g,i2,'Rough',b,False)))[0]
+    big=g.noise(.05,6,.6,v=P); bg=g.noise(.45,5,.6,v=P); c=gain(g,hs(g,c,sat,val),tint); c=gain(g,c,g.rng(big,.3,.7,.72,1.22,False)) if False else hs(g,c,1.,g.mul(g.rng(big,.3,.7,.78,1.2,False),g.rng(bg,.3,.7,.86,1.12,False)))
+    if patch: c=g.mix(g.mul(g.rng(g.noise(.9,6,.65,v=P),.52,.68),patch[1]),c,patch[0])
+    g.bsdf(c,0.,g.mn(1.,g.mul(r,rough)),g.bump(g.mul(h,bump),1.,.9),spec=.3); return g.m
+LAND={}
+def land(k):
+    if k not in LAND: z=np.load(f'{HERE}/land_{k}.npz'); h=z['h'][40:-40,40:-40].astype(np.float32)/65535; h=np.clip(h/np.percentile(h,99.95),0,1.05); LAND[k]=(h,z['w'][40:-40,40:-40].astype(np.float32)/255)
+    return LAND[k]
+def bil(A,u,v):
+    n=A.shape[0]; x=np.clip(u*(n-1),0,n-1.001); y=np.clip(v*(n-1),0,n-1.001); i=x.astype(int); j=y.astype(int); a=x-i; b=y-j; return (A[j,i]*(1-a)+A[j,i+1]*a)*(1-b)+(A[j+1,i]*(1-a)+A[j+1,i+1]*a)*b
+def range_(name,k,size,h,m,x0,x1,y0,y1,nx,ny,uv=(.5,.5),rot=0.,shape=None,z=0.):
+    """A piece of the river-carved mountains. size = metres across the whole map, h = metres high; shape(x,y) multiplies the height (keeps a valley open)."""
+    A,W=land(k); X,Y=np.meshgrid(np.linspace(x0,x1,nx),np.linspace(y0,y1,ny)); c,s=math.cos(rot),math.sin(rot); u=uv[0]+(X*c-Y*s)/size; v=uv[1]+(X*s+Y*c)/size; u=1-np.abs(np.mod(u,2)-1); v=1-np.abs(np.mod(v,2)-1); H=bil(A,u,v)*h; w=bil(W,u,v)
+    if shape is not None: H=H*shape(X,Y)
+    H=H+h*.006*noise2(X/size*160,Y/size*160,k,4,.55)*np.minimum(1,H/(h*.08)); F=np.arange(nx*ny).reshape(ny,nx); F=np.stack([F[:-1,:-1],F[:-1,1:],F[1:,1:],F[1:,:-1]],-1).reshape(-1,4); me=D.meshes.new(name); n=len(F)
+    me.vertices.add(nx*ny); me.vertices.foreach_set('co',np.stack([X,Y,H+z],-1).astype(np.float32).ravel()); me.loops.add(4*n); me.loops.foreach_set('vertex_index',F.astype(np.int32).ravel()); me.polygons.add(n); me.polygons.foreach_set('loop_start',np.arange(0,4*n,4,dtype=np.int32)); me.update(calc_edges=True); me.shade_smooth(); q=me.attributes.new('wash','FLOAT','POINT'); q.data.foreach_set('value',w.astype(np.float32).ravel()); return ob(name,me,m)
+def crag(name,m=26.,tint=(.80,.68,.58),flat=(1.,.86,.70),haze=None,bump=1.,sat=.75,val=1.):
+    """Bare granite: photographed rock on the slopes, gravel in the gullies and on the flats, air in between."""
+    g=G(name); geo=g.n('NewGeometry'); P=geo.outputs['Position']; up=g.xyz(geo.outputs['True Normal'])[2]; a=tmap(g,P,1/m); b=tmap(g,P,1/(m*3.7),(.3,.6,.1),.7); f=g.rng(g.noise(.9/m,5,.6,v=P),.42,.58)
+    c=g.mix(f,tx(g,'rock_face_03','Diffuse',a),tx(g,'cliff_side','Diffuse',b)); h=g.xyz(g.mix(f,tx(g,'rock_face_03','Displacement',a),tx(g,'cliff_side','Displacement',b)))[0]; c=gain(g,hs(g,c,sat,val),tint)
+    at=g.t.nodes.new('ShaderNodeAttribute'); at.attribute_name='wash'; n=g.noise(3./m,5,.65,v=P); s=g.mx(g.rng(g.add(up,g.mul(g.sub(n,.5),.22)),.80,.94),g.mul(g.rng(at.outputs['Fac'],.42,.75),.85)); sd=gain(g,hs(g,tx(g,'dry_ground_rocks','Diffuse',tmap(g,P,1/(m*.5)),False),sat,val),flat); c=g.mix(s,c,sd); big=g.noise(.12/m,5,.6,v=P); c=hs(g,c,1.,g.rng(big,.3,.7,.72,1.22,False)); c=g.mix(g.mul(g.rng(g.noise(.5/m,6,.7,v=P,st=(1,1,.35)),.55,.72),.45),c,tuple(.10*x for x in tint))
+    b_=g.bsdf(c,0.,.95,g.bump(g.mul(g.add(h,g.mul(n,.8)),.055*m*bump),1.,.85),spec=.15)
+    if haze:
+        cam=g.n('CameraData').outputs['View Distance']; k=g.sub(1.,g.ma('EXPONENT',g.mul(cam,-1./haze[1]))); e=g.n('Emission',{'Color':haze[0],'Strength':haze[2] if len(haze)>2 else 1.}); mx=g.n('MixShader',{0:k}); g.L(b_.outputs[0],mx.inputs[1]); g.L(e.outputs[0],mx.inputs[2]); g.L(mx.outputs[0],g.out.inputs[0]); g.haze=e
+    return g.m
+def floor(name,x0,x1,y0,y1,m,z=0.,nx=2,ny=2): return ridge(name,x0,x1,y0,y1,nx,ny,lambda u,v:0*u+z,m)
+_stone0=stone_mat
+def stone_mat(name,a,b,pores=0.,rough=.86,dust=.25):
+    """Broken stone: photographed rock wrapped round every piece, tinted between a and b, no two alike."""
+    g=G(name); rnd=g.n('ObjectInfo').outputs['Random']; Q=vadd(g,g.P,g.vec(g.mul(rnd,31.),g.mul(rnd,17.),g.mul(rnd,53.))); v=tmap(g,Q,.30); c=g.n('RGBToBW',{0:gain(g,tx(g,'rock_face_03','Diffuse',v),(1/.231,1/.144,1/.083))}).outputs[0]; h=g.xyz(tx(g,'rock_face_03','Displacement',v))[0]; hue=g.ma('FRACT',g.mul(rnd,7.13)); c=gain(g,g.mix(g.rng(g.noise(1.1,4,.6,v=Q),.35,.65),a,b),c) if False else g.mix(1.,g.mix(g.mul(g.add(hue,g.noise(1.1,4,.6,v=Q)),.5),a,b),c,'MULTIPLY'); c=hs(g,c,1.,g.rng(rnd,0,1,.62,1.45,False)); H=g.mul(h,.26)
+    if pores: vo=g.n('TexVoronoi',{'Vector':g.n('VectorMath',{0:Q,1:g.n('TexNoise',{'Vector':Q,'Scale':5.}).outputs[1]},operation='ADD').outputs[0],'Scale':6.5}); p=g.rng(vo.outputs[0],.36,.14); p2=g.rng(g.vor(15.,v=Q),.32,.14); p=g.mx(p,g.mul(p2,.7)); c=g.mix(g.mul(p,.80*pores),c,tuple(x*.18 for x in a)); H=g.sub(H,g.mul(p,.20*pores))
+    up=g.xyz(g.n('NewGeometry').outputs['Normal'])[2]; c=g.mix(g.mul(g.rng(up,.35,.95),g.mul(g.rng(h,.62,.40),dust)),c,(.36,.31,.25)); g.bsdf(c,0.,rough,g.bump(H,1.,1.),spec=.35); return g.m
+# ---- factory: painted and bare steel from scans, real workshops behind the machine
+def steel(nm,a,b,r=.32,cake=.4,paint=None):
+    """a,b: dark and light tone of the bare metal. paint: colour of the coat on top, which is chipped and rusted where the photographed sheet is."""
+    g=G(nm); rnd=g.n('ObjectInfo').outputs['Random']; Q=vadd(g,g.P,g.vec(g.mul(rnd,3.3),g.mul(rnd,5.1),g.mul(rnd,7.7))); v=tmap(g,Q,1/.62); dc=tx(g,'green_metal_rust','Diffuse',v); R,G_,B=g.xyz(dc); rh=g.xyz(tx(g,'green_metal_rust','Rough',v))[0]; hh=g.xyz(tx(g,'green_metal_rust','Displacement',v))[0]; sm=g.xyz(tx(g,'brushed_concrete','Rough',tmap(g,Q,1/.8)))[0]; du=g.xyz(tx(g,'brushed_concrete','Displacement',tmap(g,Q,1/.45)))[0]
+    pt=g.n('NewGeometry').outputs['Pointiness']; sc1=g.noise(9,4,.75,v=Q,st=(1,1,34)); sc2=g.noise(11,4,.75,v=Q,st=(30,1,1.3)); scr=g.mul(g.add(sc1,sc2),.5); tone=g.mix(g.rng(g.noise(6,6,.65,v=Q),.3,.7),a,b); tone=gain(g,tone,g.rng(scr,.35,.65,.78,1.18,False)) if False else hs(g,tone,1.,g.rng(scr,.35,.65,.80,1.18,False)); k=g.mul(g.rng(g.add(du,g.mul(g.sub(g.noise(3.5,5,.65,v=Q),.5),.9)),.68,.86),cake*1.6)
+    if paint:
+        rust=g.rng(g.sub(R,G_),-.004,.012); lum=g.n('RGBToBW',{0:dc}).outputs[0]; pc=hs(g,paint,1.,g.rng(lum,.03,.10,.72,1.25,False)); wear=g.mx(g.mul(rust,.9),g.mul(g.rng(pt,.53,.60),g.rng(g.noise(30,4,.7,v=Q),.40,.62))); rc=g.mix(g.rng(g.noise(60,4,.7,v=Q),.4,.62),(.13,.050,.020),b); c=g.mix(wear,pc,rc); me=g.mul(wear,g.rng(g.noise(60,4,.7,v=Q),.45,.6)); ro=g.mix(wear,g.add(g.mul(rh,.55),.10),.55) if False else g.add(g.mul(rh,.42),g.add(.12,g.mul(wear,.25))); coat=.25
+    else: c=tone; me=1.; ro=g.add(r*.75,g.add(g.mul(g.sub(sm,.5),.55),g.mul(scr,.18))); coat=0.
+    k=g.mn(1.,k); c=g.mix(k,c,(.33,.315,.29)); me=g.mul(me,g.sub(1.,k)); ro=g.add(g.mul(ro,g.sub(1.,k)),g.mul(k,.92)); g.bsdf(c,me,ro,g.bump(g.add(g.mul(hh,.0011),g.add(g.mul(k,.0012),g.mul(scr,.00022))),1.,.9),coat=0.,spec=.5); return g.m
+def deck(nm,scale=.9,tint='ffffff',rough=1.,val=1.,sat=.8,rot=0): return kit.pbr(nm,'raw_plank_wall',1/scale,tint=tint,rough=rough,val=val,sat=sat,coord='Object',bump=1.6,rot=rot)
+def workshop(which='industrial_workshop_foundry',light=.5,rot=0,seen=None,fl=-.62,span=13,wet=.5):
+    """A real factory hall all around, thrown out of focus by the lens, with a worn concrete floor under the machine."""
+    kit.sky(which,light,rot,seen=seen); m=soil('FloorM','garage_floor',2.1,(1.05,1.05,1.08),.012,.35,.9,'brushed_concrete',.62,patch=((.05,.048,.045),.55)); return floor('Floor',-span,span,-span,span,m,fl)
+def bolts(nm,pts,r,m,axis='Y',h=None):
+    """Hex heads with washers. pts: centres."""
+    out=[]
+    for i,p in enumerate(pts): out+=[cyl(f'{nm}w{i}',p,r*1.45,r*.35,axis,m,28,bevel=r*.08),cyl(f'{nm}h{i}',tuple(p[j]+((-r*.55 if axis=='Y' else 0) if j==1 else (r*.55 if axis=='Z' and j==2 else 0)) for j in range(3)),r,h or r*1.0,axis,m,6,bevel=r*.10)]
+    return out
+def hose(nm,P,r,m,fit=None,n=40):
+    p=[Vector(q) for q in P]; q=np.array([sum((c*b for c,b in zip(p,((1-t)**3,3*t*(1-t)**2,3*t*t*(1-t),t**3))),Vector()) for t in np.linspace(0,1,n)]); o=tubes(nm,[q],r,m,16,seed=1); o.visible_shadow=True; out=[o]
+    if fit:
+        for a,b in((q[0],q[2]),(q[-1],q[-3])): e=cyl(nm+'F',(0,0,0),r*1.45,r*4,'Z',fit,6,bevel=r*.1); e.rotation_mode='QUATERNION'; e.rotation_quaternion=Vector(b-a).to_track_quat('Z','Y'); e.location=a; out.append(e)
+    return out
+def weld(nm,a,b,r,m):
+    """A stacked bead along an edge."""
+    a,b=Vector(a),Vector(b); L=(b-a).length; n=int(L/(r*.55)); t=np.linspace(0,1,n*2+1); q=np.array([a.lerp(b,x) for x in t]); o=tubes(nm,[q],r,m,8,seed=2); V=np.empty(len(o.data.vertices)*3); o.data.vertices.foreach_get('co',V); V=V.reshape(-1,3); c=np.repeat(q,8,0); k=(.72+.42*np.abs(np.sin(np.arange(len(q))*math.pi/2)))[:,None]; V=c+(V-c)*np.repeat(k,8,0); o.data.vertices.foreach_set('co',V.ravel()); o.data.update(); o.visible_shadow=True; return o
+# ---- outdoors
+class heaven:
+    """Photographed sky whose light, look and tint can be moved in time. azim = world bearing (degrees, from +x) at which the picture's sun should stand."""
+    SUN={'goegap_road':.594,'klippad_sunrise_2':.565,'kiara_1_dawn':.615,'goegap':.605}
+    def __init__(s,name,azim,light=1.,seen=None,tint=(1,1,1),sat=1.):
+        kit.sky(name,light,0,sat=sat,seen=light if seen is None else seen); n=sc.world.node_tree.nodes; s.L,s.S=n['Light'],n['Seen']; s.mp=next(q for q in n if q.type=='MAPPING'); s.mp.inputs['Rotation'].default_value=(0,0,math.radians(180-360*s.SUN[name]-azim)); s.T=next(q for q in n if q.type=='MIX'); s.set(light,s.S.inputs[1].default_value,tint)
+    def set(s,light,seen=None,tint=None):
+        s.L.inputs[1].default_value=light; s.S.inputs[1].default_value=light if seen is None else seen
+        if tint is not None: s.T.inputs[7].default_value=(*tint,1)
+def boulders(nm,P,size,seed=0,which='namaqualand_boulders_01'):
+    """Scanned boulders set into the ground at the given points."""
+    e=place(which,(0,0,-900)); bpy.context.view_layer.update(); src=[]
+    for o in kids(e):
+        if o.type!='MESH' or o.hide_render: continue
+        me=o.data.copy(); V=np.empty(len(me.vertices)*3); me.vertices.foreach_get('co',V); V=V.reshape(-1,3); c=(V.max(0)+V.min(0))/2; V=(V-c)/(V.max(0)-V.min(0)).max(); me.vertices.foreach_set('co',V.ravel()); me.update(); src.append((me,list(o.data.materials)))
+    for o in kids(e): o.hide_render=True
+    r=np.random.default_rng(seed); P=np.asarray(P,float); out=[]
+    for i,p in enumerate(P):
+        me,_=src[r.integers(len(src))]; k=size*(.35+1.3*r.random()**2.4); o=D.objects.new(nm,me); sc.collection.objects.link(o); o.location=(p[0],p[1],p[2]+k*.16); o.rotation_euler=(r.uniform(-.3,.3),r.uniform(-.3,.3),r.uniform(0,6.28)); o.scale=(k,k*r.uniform(.8,1.1),k*r.uniform(.75,1.)); out.append(o)
+    return out
+def paintw(name,id='white_rough_plaster',m=1.,tint=(1,1,1),bump=.004,rough=1.,sat=.6,coord='World',grime=0.):
+    """Rendered or painted wall from a scan; grime runs down from edges."""
+    g=G(name); P=g.n('NewGeometry').outputs['Position'] if coord=='World' else g.P; v=tmap(g,P,1/m); w=tmap(g,P,1/(m*1.7),(.3,.1,.6)); f=g.rng(g.noise(.8/m,4,.6,v=P),.42,.58); c=g.mix(f,tx(g,id,'Diffuse',v),tx(g,id,'Diffuse',w)); h=g.xyz(g.mix(f,tx(g,id,'Displacement',v),tx(g,id,'Displacement',w)))[0]; r=g.xyz(tx(g,id,'Rough',v))[0]; c=gain(g,hs(g,c,sat),tint); c=hs(g,c,1.,g.rng(g.noise(.35,6,.62,v=P),.3,.7,.86,1.10,False))
+    if grime: c=g.mix(g.mul(g.rng(g.noise(1.3,5,.7,v=P,st=(1,1,.10)),.52,.78),grime),c,tuple(.42*x*y for x,y in zip(tint,(.62,.52,.42))))
+    g.bsdf(c,0.,g.mn(1.,g.mul(r,rough)),g.bump(g.mul(h,bump),1.,.9),spec=.35); return g.m

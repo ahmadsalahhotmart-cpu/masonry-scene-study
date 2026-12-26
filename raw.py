@@ -1,15 +1,16 @@
 # raw: from a pinch of dust up to the two heaps, black volcanic scoria and grey crushed stone. mix: inside the drum while everything tumbles and turns wet.
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from base import *
 def raw():
-    N=122; rng=np.random.default_rng(4); GL=Vector((-1,.30,.34)); grad('5f8fb4','f0d2ae','4a3526',1.5,(GL,'ffb469',4.,.90)); sun_from(GL,17,'ffd3a4',1.0); area('Fill',(2,-4,2.4),(0,0,.3),60,'bcd6ea',3); nk=area('NearK',(-1.1,-1.5,.75),(-.1,-.8,.05),26,'ffdcb0',.35)
-    hz=(tuple(lin('d9b698')[:3]),2600,1.0); hills=ridge('Hills',-1500,1500,300,1500,260,120,lambda u,v:-14+vss(300,760,v)*rugged(u,v,7,.0034)*(90+.10*v),rock_mat('Rock',haze=hz)); ridge('Gr',-400,400,-60,420,60,60,lambda u,v:-.06+.5*noise2(u*.05,v*.05,2)*vss(8,60,np.hypot(u,v)),ground_mat('Gd',(.13,.095,.07),(.26,.19,.135),.7))
+    N=122; rng=np.random.default_rng(4); GL=Vector((-1,-.10,.34)); kit.sky('klippad_sunrise_2',.70,-79,seen=.85); sun_from(GL,11,'ffc890',.7); nk=area('NearK',(-1.1,-1.5,.75),(-.1,-.8,.05),9,'ffdcb0',.35)
+    ridge('Gr',-420,420,-60,520,120,120,lambda u,v:-.004+.35*noise2(u*.05,v*.05,2)*vss(7,60,np.hypot(u,v)),soil('Gd','dry_ground_rocks',2.4,(.92,.84,.76),.05,.7))
     def H(x,y): 
-        a=1.02-np.hypot(x+.98,(y-.55)*1.0)*.66; b=.98-np.hypot(x-.72,(y-.62))*.66; k=.06; return np.maximum(-.02,k*np.log(np.exp(a/k)+np.exp(b/k)))+.018*noise2(x*4,y*4,3)
-    n=9000 if LQ else 46000; near=rng.random(n)<.40; x=np.where(near,rng.uniform(-.75,.65,n),np.where(rng.random(n)<.62,rng.uniform(-2.6,-.1,n),rng.uniform(-.1,2.5,n))); y=np.where(near,rng.uniform(-1.05,.2,n),rng.uniform(-1.05,1.3,n)); side=(x+.10*noise2(y*3,x*3,9)*2+.12)<0; s=np.where(near,.0085,.0145)*(.55+1.1*rng.random(n)**2)*(1.7 if LQ else 1)
-    ridge('Core',-3,3,-1.4,2.2,160,120,lambda u,v:H(u,v)-.012-.09*vss(1.0,1.35,-v),ground_mat('CoreM',(.05,.045,.04),(.10,.09,.08),6))
-    V=[stone_mesh(i,3,.42,6) for i in range(5)]; G_=[stone_mesh(20+i,3,.22,11) for i in range(5)]; vm=stone_mat('Scoria',(.018,.014,.013),(.075,.045,.036),1.,.92,.16); gm=[stone_mat('Grey',(.13,.125,.12),(.34,.33,.31)),stone_mat('Grey2',(.20,.17,.14),(.42,.37,.31))]
+        w=.05*noise2(np.asarray(x)*1.3,np.asarray(y)*1.3,6); a=1.02-np.hypot(x+.98,(y-.55)*1.0)*.66; b=.98-np.hypot(x-.72,(y-.62))*.66; k=.05; return np.maximum(-.06,k*np.log(np.exp((a+w)/k)+np.exp((b+w)/k)))+.022*noise2(x*4,y*4,3)
+    n=16000 if LQ else 95000; near=rng.random(n)<.36; x=np.where(near,rng.uniform(-.85,.75,n),np.where(rng.random(n)<.60,rng.uniform(-2.75,-.1,n),rng.uniform(-.1,2.6,n))); y=np.where(near,rng.uniform(-1.12,.2,n),rng.uniform(-1.25,1.3,n)); side=(x+.10*noise2(y*3,x*3,9)*2+.12)<0; s=np.where(near,.0080,.0135)*(.45+1.25*rng.random(n)**2.2)*(1.6 if LQ else 1); hz_=H(x,y); keep=(hz_>.012)|(rng.random(n)<.10*np.exp((hz_-.0)*9)); x,y,side,s,near=x[keep],y[keep],side[keep],s[keep],near[keep]; z=np.maximum(H(x,y),0)
+    g=G('CoreM'); P=g.n('NewGeometry').outputs['Position']; px,py,_=g.xyz(P); a_=tmap(g,P,1/.75); d_=g.n('RGBToBW',{0:tx(g,'gravel_stones','Diffuse',a_,False)}).outputs[0]; h_=g.xyz(tx(g,'gravel_stones','Displacement',a_,False))[0]; f_=g.rng(g.add(px,g.mul(g.noise(3,3,.6,v=P),.4)),.02,.16); g.bsdf(g.mix(1.,g.mix(f_,(.30,.27,.26),(3.0,2.8,2.6)),d_,'MULTIPLY'),0.,.95,g.bump(h_,.02,1.),spec=.2)
+    ridge('Core',-3.2,3.2,-1.6,2.2,260,170,lambda u,v:np.where(H(u,v)>.004,H(u,v)-.012,-.05),g.m)
+    V=[stone_mesh(i,3,.42,6) for i in range(6)]; G_=[stone_mesh(20+i,3,.24,13) for i in range(6)]; vm=stone_mat('Scoria',(.018,.014,.013),(.070,.038,.030),1.,.92,.14); gm=[stone_mat('Grey',(.24,.235,.225),(.50,.485,.46)),stone_mat('Grey2',(.34,.29,.23),(.56,.50,.42))]
     for nm,me,m,k in(('SV',V,vm,side),('SG',G_,gm,~side)):
-        q=k.sum(); w=Swarm(nm,me,m,int(q),3); w.set(np.stack([x[k],y[k],H(x[k],y[k])+s[k]*.35],1),rng.uniform(0,6.28,(q,3)),s[k])
+        q=k.sum(); w=Swarm(nm,me,m,int(q),3); w.set(np.stack([x[k],y[k],z[k]+s[k]*.35],1),rng.uniform(0,6.28,(q,3)),s[k])
     # two streams keep feeding the heaps
     M=900; ph=rng.random(M); sd=rng.random(M)<.5; X0=np.where(sd,-.98,.72)+rng.normal(0,.035,M); Y0=.55+rng.normal(0,.035,M); ks=.012*(.6+rng.random(M)); R0=rng.uniform(0,6.28,(M,3)); fs=[Swarm('FV',V,vm,M,5),Swarm('FG',G_,gm,M,6)]
     du=Dust('Dust',46,dustmat('DustM','f6d6ae',.16)); dp=rng.random((46,5)); fl=Dust('Mote',420,dustmat('MoteM','ffd9a8',.9,1.2)); mp=rng.random((420,4))

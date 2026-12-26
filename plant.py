@@ -1,11 +1,7 @@
 # mould: the press seen in section, mix pours round the cores, shakes, and the shoes come down. birth: the mould lifts and three fresh blocks stand on the pallet, ours marked.
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from base import *
 FI=.0034 if LQ else .0019; rng=np.random.default_rng(3); PIT=.245     # blocks side by side, long side along y
-def steel(nm,a,b,r=.32,cake=.4,paint=None):
-    g=G(nm); n=g.noise(5,7,.68); s=g.noise(4,5,.7,st=(1,1,18)); k=g.rng(g.noise(11,8,.74,dist=.6),.60-.12*cake,.70-.10*cake); c=g.mix(g.rng(n,.3,.7),a,b); me=1.
-    if paint: chip=g.rng(g.noise(17,8,.78),.60,.63); c=g.mix(chip,paint,c); me=chip
-    c=g.mix(g.mul(k,.85),c,(.34,.325,.30)); g.bsdf(c,g.mul(me,g.sub(1.,g.mul(k,.95))) if paint else g.sub(1.,g.mul(k,.95)),g.add(r,g.add(g.mul(k,.5),g.mul(g.sub(s,.5),.25))),g.bump(g.add(g.mul(k,.004),g.mul(s,.0008)),1.,.9)); return g.m
-ST=steel('Tool',(.20,.195,.19),(.50,.48,.45)); PA=steel('Machine',(.2,.2,.2),(.45,.44,.42),.42,.25,(.012,.105,.098)); DK=steel('Dark',(.05,.05,.05),(.16,.155,.15),.45,.3); CH=mat('Chrome','d9dde0',.09,1.); RB=mat('Rubber','0d0d0e',.62); WD=wood('Pallet','6d4b2c','9b7347',(14,1,14),.7)
+ST=steel('Tool',(.20,.195,.19),(.50,.48,.45)); PA=steel('Machine',(.2,.2,.2),(.45,.44,.42),.42,.25,(.012,.105,.098)); DK=steel('Dark',(.05,.05,.05),(.16,.155,.15),.45,.3); CH=mat('Chrome','d9dde0',.09,1.); RB=mat('Rubber','0d0d0e',.62); WD=deck('Pallet',.8,'cdbfae',1.,.62,.42)
 def rod(n,x,y,z0,z1,r,m=CH): return cyl(n,(x,y,(z0+z1)/2),r,z1-z0,'Z',m,48)
 def machine(par):
     """Everything around the mould: columns, head beam, cylinders, hopper, hoses, lamps, hall."""
@@ -17,16 +13,21 @@ def machine(par):
     for sx in(-1,1): H+=[cyl(f'Sleeve{sx}a',(sx*.62,-.40,.71),.075,.24,'Z',PA,48,bevel=.006),cyl(f'Sleeve{sx}b',(sx*.62,.40,.71),.075,.24,'Z',PA,48,bevel=.006),box(f'Lug{sx}',sx*.62-.08,sx*.62+.08,-.42,.42,.66,.76,PA,.01)]
     H+=[cyl('Ram',(0,0,1.30),.050,1.02,'Z',CH,64),*[cyl(f'Bolt{i}',(-.6+.2*i,-.245,.71),.017,.03,'Y',ST,6) for i in range(7)]]
     for o in H: o.parent=par
+    # what a working press really carries: bolted flanges, ribs, weld beads, hoses, a sensor cable, grease points
+    det=bolts('PB',[(x,-.272,.565) for x in np.linspace(-.40,.40,9)],.010,ST)+bolts('HB',[(sx*.62+dx,-.425,.71+dz) for sx in(-1,1) for dx in(-.05,.05) for dz in(-.03,.03)],.010,CH)+[box(f'Rib{i}',x-.009,x+.009,-.262,-.238,.625,.795,PA,.003) for i,x in enumerate(np.linspace(-.48,.48,7))]+[weld('W1',(-.69,-.243,.622),(.69,-.243,.622),.005,ST),weld('W2',(-.69,-.243,.798),(.69,-.243,.798),.005,ST)]+[box('NP',-.075,.075,-.2475,-.2435,.69,.73,CH,.001)]
+    for o in det: o.parent=par
+    bolts('TB',[(x,-.462,z) for x in np.linspace(-.66,.66,12) for z in(-.10,-.25)],.013,CH); weld('W3',(-.70,-.463,-.050),(.70,-.463,-.050),.006,ST); [box(f'TR{i}',x-.010,x+.010,-.485,-.455,-.285,-.06,PA,.003) for i,x in enumerate(np.linspace(-.54,.54,6))]
+    for i,x in enumerate((-.50,-.44,.47)): hose(f'HL{i}',[(x,-.47,-.16),(x*1.10,-.66,-.10-.03*i),(x*1.25,-.62,-.46),(x*1.34,-.40,-.62)],.011-.003*(i==2),RB,CH)
+    box('Rail',-.44,.44,-.352,-.328,-.050,-.018,ST,.003)
     cyl('Cyl',(0,0,1.95),.11,.62,'Z',PA,64,bevel=.008); box('Crown',-.74,.74,-.46,.46,2.2,2.42,PA,.015)
     for i,(x,y) in enumerate(((-.16,-.10),(.16,-.12),(.20,.06))):
         p=[Vector((x*.7,y,1.75)),Vector((x*2.2,y*2.6,1.60)),Vector((x*3.4,y*3.0,1.95)),Vector((x*3.8,y*2.2,2.3))]; q=np.array([sum((c*b for c,b in zip(p,((1-t)**3,3*t*(1-t)**2,3*t*t*(1-t),t**3))),Vector()) for t in np.linspace(0,1,24)]); tubes(f'Hose{i}',[q],.013,RB,12).visible_shadow=True
 def hall(day=1.):
-    box('Floor',-14,14,-8,16,-.70,-.62,ground_mat('FloorM',(.075,.072,.068),(.17,.16,.15),1.5,.62)); wall=mat('Wall','2a3032',.8)
-    for i in range(7): box(f'P{i}',-9+3*i-.12,-9+3*i+.12,7.6,7.9,-.62,6,wall)
-    dr=emit('DoorM','ffcf98',1.5*day); [plane(f'Door{i}',(-7.5+3*i,8.2,1.7),2.4,4.4,dr) for i in range(6)]
-    for i in range(3): box(f'Truss{i}',-12,12,1.5+2.4*i,1.6+2.4*i,4.3,4.6,wall)
-    box('RackA',-4.2,-1.8,2.6,3.6,-.6,1.5,DK,.02); box('RackB',2.0,4.6,2.9,3.9,-.6,1.2,DK,.02)
-    area('Back',(-2.2,3.6,2.2),(0,0,.1),190*day,'ffcf9a',1.8); area('BackR',(2.6,2.6,1.4),(0,0,.1),110*day,'bfe4ff',1.0,2.)
+    workshop('industrial_workshop_foundry',.42*day,HR,seen=.62*day)
+    area('Back',(-2.2,3.6,2.2),(0,0,.1),150*day,'ffcf9a',1.4); area('BackR',(2.6,2.6,1.4),(0,0,.1),90*day,'bfe4ff',.8,1.8)
+    Y=mat('Yel','c98a12',.5); [box(f'Gx{i}',x-.03,x+.03,2.2-.03,2.2+.03,-.62,.75,Y,.006) for i,x in enumerate((-2.6,-1.3,1.3,2.6))]; [box(f'Gy{s}{i}',min(s*1.3,s*2.6),max(s*1.3,s*2.6),2.18,2.22,z-.02,z+.02,Y,.006) for s in(-1,1) for i,z in enumerate((.70,.10))]
+    box('Cab',1.55,2.15,1.0,1.5,-.62,1.15,PA,.02); box('CabD',1.60,2.10,.985,1.0,-.45,1.05,DK,.01); [cyl(f'Btn{i}',(1.70+.12*i,.975,.80),.022,.03,'Y',mat(f'Bt{i}',c,.35),24,bevel=.004) for i,c in enumerate(('c21f12','1f9a3c','d8a313'))]
+HR=int(os.environ.get('HR','0'))
 def mould():
     N=60; grad('0b0f10','11181a','050505',.35); hall(.7); head=D.objects.new('HeadE',None); sc.collection.objects.link(head); machine(head)
     cm=concrete('Mix','cement',True,wet=.55,amt=1.5); nt=cm.node_tree; o_=next(n for n in nt.nodes if n.type=='OUTPUT_MATERIAL')       # clip above the filling line, front cut flush

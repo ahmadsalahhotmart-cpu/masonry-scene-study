@@ -266,10 +266,18 @@ def place(id,loc,rot=0,scale=1,pick=None,tilt=None):
             q=os.path.join(AS,id,'textures',os.path.basename(im.filepath)); q=q if os.path.exists(q) else os.path.join(AS,id,os.path.basename(im.filepath))
             if os.path.exists(q): im.filepath=q
     e.location=loc; e.rotation_euler=(math.radians(tilt[0]) if tilt else 0,math.radians(tilt[1]) if tilt else 0,math.radians(rot)); e.scale=(scale,)*3; return e
-def sky(hdr,strength,rot=0,tint=None,sat=1.,seen=None,gamma=1.):
+def sky(hdr,strength,rot=0,tint=None,sat=1.,seen=None,gamma=1.,dry=True):
     """Panorama outside. 'seen' lets the camera see a different brightness from the light it gives."""
     nt=sc.world.node_tree; nt.nodes.clear(); N=nt.nodes.new; L=nt.links.new; tc=N('ShaderNodeTexCoord'); mp=N('ShaderNodeMapping'); mp.inputs['Rotation'].default_value=(0,0,math.radians(rot)); e=N('ShaderNodeTexEnvironment'); e.image=bpy.data.images.load(f'{AS}/hdri/{hdr}.hdr',check_existing=True); L(tc.outputs['Generated'],mp.inputs[0]); L(mp.outputs[0],e.inputs[0])
-    h=N('ShaderNodeHueSaturation'); h.inputs['Saturation'].default_value=sat; L(e.outputs[0],h.inputs['Color']); g=N('ShaderNodeGamma'); g.inputs[1].default_value=gamma; L(h.outputs[0],g.inputs[0]); x=N('ShaderNodeMix'); x.data_type='RGBA'; x.blend_type='MULTIPLY'; x.inputs[0].default_value=1; L(g.outputs[0],x.inputs[6]); x.inputs[7].default_value=lin(tint or 'ffffff')
+    def M(op,a,b,c=None):
+        q=N('ShaderNodeMath'); q.operation=op
+        for i,x in enumerate((a,b,c)):
+            if x is None: continue
+            if isinstance(x,(int,float)): q.inputs[i].default_value=x
+            else: L(x,q.inputs[i])
+        return q.outputs[0]
+    sp=N('ShaderNodeSeparateColor'); L(e.outputs[0],sp.inputs[0]); R_,G_,B_=sp.outputs[:3]; cb=N('ShaderNodeCombineColor'); lim=M('MAXIMUM',M('MULTIPLY_ADD',R_,.74,M('MULTIPLY',B_,.26)),M('MULTIPLY_ADD',R_,.5,M('MULTIPLY',B_,.5))); L(R_,cb.inputs[0]); L(M('MINIMUM',G_,lim) if dry else G_,cb.inputs[1]); L(B_,cb.inputs[2])      # dry: green slopes turn to bare earth
+    h=N('ShaderNodeHueSaturation'); h.inputs['Saturation'].default_value=sat; L(cb.outputs[0],h.inputs['Color']); g=N('ShaderNodeGamma'); g.inputs[1].default_value=gamma; L(h.outputs[0],g.inputs[0]); x=N('ShaderNodeMix'); x.data_type='RGBA'; x.blend_type='MULTIPLY'; x.inputs[0].default_value=1; L(g.outputs[0],x.inputs[6]); x.inputs[7].default_value=lin(tint or 'ffffff')
     b=N('ShaderNodeBackground'); b.name='Light'; b.inputs[1].default_value=strength; L(x.outputs[2],b.inputs[0]); b2=N('ShaderNodeBackground'); b2.name='Seen'; b2.inputs[1].default_value=seen if seen is not None else strength; L(x.outputs[2],b2.inputs[0]); lp=N('ShaderNodeLightPath'); mx=N('ShaderNodeMixShader'); L(lp.outputs['Is Camera Ray'],mx.inputs[0]); L(b.outputs[0],mx.inputs[1]); L(b2.outputs[0],mx.inputs[2]); o=N('ShaderNodeOutputWorld'); L(mx.outputs[0],o.inputs[0]); sc.world.cycles.sampling_method='MANUAL'; sc.world.cycles.sample_map_resolution=1024
 def skyline(hdr,u0,u1,v0,v1,y,zh,wid,strength):
     """A strip of the panorama as a far backdrop, so no rooftop floor shows below the horizon."""

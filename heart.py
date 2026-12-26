@@ -17,7 +17,7 @@ def upd(f):
     pA=v3((0,0,0),(-.27,0,.11) if not TALL else (-.20,0,.12),ss(6,34,f)); pB=v3((.9,.6,.1),(.22,0,.11) if not TALL else (.24,0,.12),ss(4,34,f))
     place_(A,pA,(lerp(18,90,a),lerp(-6,0,a),lerp(38,0,a)+6*math.sin(f/18)*(1-e)*a)); place_(B,pB,(lerp(60,90,a),0,lerp(-50,0,a)-6*math.sin(f/18+.6)*(1-e)))
     for i,o in enumerate(fam):
-        q=ss(12+4*i,40+3*i,f); t=((-.44+.45*i,-.02,-.20) if not TALL else (-.33+.33*i,.0,-.22)); p=v3((1.3,1.0,-.4+.3*i),t,q); r=72
+        q=ss(12+4*i,40+3*i,f); t=((-.43+.43*i,-.16,-.215) if not TALL else (-.32+.32*i,-.10,-.23)); p=v3((1.3,1.0,-.4+.3*i),t,q); r=72
         place_(o,p,(lerp(20,r,q),0,lerp(80,-22+4*math.sin(f/20+i),q)*(1-e*.4)))
     hole.location=A.location+Vector((0,.35,0)); hole.data.energy=14*ss(40,66,f); GM.inputs[1].default_value=9*ss(52,71,f)**2; glow.hide_render=f<50
     C(f); mo.set(np.stack([-1.4+2.8*mp_[:,0]+.02*f/25,-1.2+3*mp_[:,1],-.8+1.7*np.mod(mp_[:,2]+f/25*.02,1)],1),.0012+.0028*mp_[:,3]**3)

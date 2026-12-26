@@ -3,8 +3,8 @@ import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); fr
 import yardkit as Y
 FI=.0034 if LQ else .0020; ROW=.2115; CX,CZ=-.205,.112+5*ROW
 def room():
-    grad('0b1730','31415f','0a0c12',.55,(Vector((-1,.5,.02)),'ff9a5a',.7,.80)); hz=(tuple(lin('3d4c6c')[:3]),700,.30); rm=rock_mat('Rock',haze=hz); h0=lambda x,y:vss(60,330,np.hypot(x,y))*(rugged(x,y,8,.006)*85)-13
-    ridge('Hills',-900,-20,-600,900,200,220,lambda u,v:h0(u,v)-.2+vss(330,800,np.hypot(u,v))*rugged(u,v,9,.004)*150,rm); Y.town(1300,4,40,430,h0,1.2,lambda x,y:x>-24)
+    heaven('kiara_1_dawn',165,.20,.22,(.55,.72,1.10)); hz=(tuple(lin('3d4c6c')[:3]),2600,.22); rm=crag('Rock',26,haze=hz); h0=lambda x,y:vss(60,330,np.hypot(x,y))*(rugged(x,y,8,.006)*85)-13
+    ridge('Near',-440,-20,-440,440,200,300,lambda u,v:h0(u,v)-.2,rm); range_('Hills',8,5200,360,rm,-2100,-330,-900,1300,500,700,(.5,.55),z=-6); Y.town(1300,4,40,430,h0,1.2,lambda x,y:x>-24)
     # wall of real blocks behind the plaster
     P=[];near=[]
     for r in range(15):
@@ -18,14 +18,14 @@ def room():
     for x,_,z in near+[(CX,0,CZ)]: box('Mv',x+.2005,x+.2095,.03,.21,z-.10,z+.10,g.m)
     # two coats: grey render under a warm smooth plaster; both open through the same ragged edge
     def coat(nm,y,grow,a,b,bmp):
-        g=G(nm); Q=g.n('NewGeometry').outputs['Position']; x,_,z=g.xyz(Q); d=g.ma('SQRT',g.add(g.mul(g.sub(x,CX),g.sub(x,CX)),g.mul(g.sub(z,CZ),g.mul(g.sub(z,CZ),1.7)))); n=g.noise(3.2,8,.62,v=Q); d=g.add(d,g.mul(g.sub(n,.5),.75)); lv=g.t.nodes.new('ShaderNodeValue'); lv.name='LV'; e=g.sub(d,g.add(lv.outputs[0],grow)); n1=g.noise(1.4,6,.6,v=Q); c=g.mix(n1,a,b); c=g.mix(g.mul(g.rng(e,.05,.0),.55),c,tuple(k*.45 for k in a)); b_=g.bsdf(c,0.,.9,g.bump(g.noise(26,8,.62,v=Q),bmp,.35)); tr=g.n('BsdfTransparent'); mx=g.n('MixShader',{0:g.ma('GREATER_THAN',e,0.)}); g.L(tr.outputs[0],mx.inputs[1]); g.L(b_.outputs[0],mx.inputs[2]); g.L(mx.outputs[0],g.out.inputs[0]); plane(nm,(0,y,1.55),6.8,3.2,g.m); return lv
+        g=G(nm); Q=g.n('NewGeometry').outputs['Position']; x,_,z=g.xyz(Q); d=g.ma('SQRT',g.add(g.mul(g.sub(x,CX),g.sub(x,CX)),g.mul(g.sub(z,CZ),g.mul(g.sub(z,CZ),1.7)))); n=g.noise(3.2,8,.62,v=Q); d=g.add(d,g.mul(g.sub(n,.5),.75)); lv=g.t.nodes.new('ShaderNodeValue'); lv.name='LV'; e=g.sub(d,g.add(lv.outputs[0],grow)); n1=g.noise(1.4,6,.6,v=Q); pv=tmap(g,Q,1/1.5); pl_=g.n('RGBToBW',{0:tx(g,'white_rough_plaster','Diffuse',pv)}).outputs[0]; ph_=g.xyz(tx(g,'white_rough_plaster','Displacement',pv))[0]; c=g.mix(1.,g.mix(n1,a,b),g.mul(pl_,2.07),'MULTIPLY'); c=g.mix(g.mul(g.rng(e,.05,.0),.55),c,tuple(k*.45 for k in a)); b_=g.bsdf(c,0.,.9,g.bump(ph_,bmp*1.4,.8)); tr=g.n('BsdfTransparent'); mx=g.n('MixShader',{0:g.ma('GREATER_THAN',e,0.)}); g.L(tr.outputs[0],mx.inputs[1]); g.L(b_.outputs[0],mx.inputs[2]); g.L(mx.outputs[0],g.out.inputs[0]); plane(nm,(0,y,1.55),6.8,3.2,g.m); return lv
     lv=[coat('Coat2',.006,.07,(.24,.23,.215),(.34,.325,.30),.004),coat('Coat1',-.010,.0,(.50,.43,.35),(.60,.53,.44),.002)]; [coat(f'Th{i}',-.007+.0035*i,.0,(.30,.27,.23),(.40,.36,.31),.002) for i in range(3)]
     LV=[m.node_tree.nodes['LV'] for m in D.materials if m.node_tree and m.use_nodes and 'LV' in m.node_tree.nodes]
-    pl=plaster('PlS','cfc3b2',.1); fl=wood('Fl','4a2f1c','7d5231',(1.2,15,15),.30); [box(f'Pq{i}',-3.4,3.4,-.02-.16*(i+1)+.0012,-.02-.16*i-.0012,-.04,0,fl) for i in range(40)]; box('Ceil',-3.4,3.4,-6.4,0,2.95,3.05,pl); box('RW',3.3,3.4,-6.4,0,0,3,pl); box('Skt',-3.3,3.3,-.035,-.012,0,.09,mat('SkM','3a2b20',.4),.004)
+    pl=paintw('PlS','white_rough_plaster',1.6,(1.28,1.18,1.04),.0022); floor('Pq',-3.4,3.4,-6.6,0,kit.pbr('Fl','herringbone_parquet',1/1.45,coord='World',rough=.62,val=.95,sat=.85),0.); box('Ceil',-3.4,3.4,-6.4,0,2.95,3.05,pl); box('RW',3.3,3.4,-6.4,0,0,3,pl); box('Skt',-3.3,3.3,-.035,-.012,0,.09,mat('SkM','3a2b20',.4),.004)
     X=-3.3; box('LWa',X-.2,X,-.65,0,0,3,pl); box('LWb',X-.2,X,-6.4,-3.7,0,3,pl); box('LWc',X-.2,X,-3.7,-.65,0,.42,pl); box('LWd',X-.2,X,-3.7,-.65,2.62,3,pl); fr=mat('WinF','1b1d1f',.35,.7); [box(f'Wf{i}',X-.13,X-.07,y-.03,y+.03,.42,2.62,fr,.004) for i,y in enumerate((-3.67,-2.68,-1.68,-.68))]; [box(f'Wh{i}',X-.13,X-.07,-3.7,-.65,z-.03,z+.03,fr,.004) for i,z in enumerate((.45,2.59))]
-    cu=fabric('Curt','cbbba4',900,.4); 
+    cu=kit.pbr('Curt','rough_linen',5.,tint='e6d8c2',trans=.42,sat=.5); 
     for i,(y0,y1) in enumerate(((-.72,-.10),(-4.35,-3.62))): grid(f'Cu{i}',120,14,lambda u,v,t,y0=y0,y1=y1:(X+.10+.035*np.sin(u*46+.8*np.sin(v*3))*(1-.25*v),y0+(y1-y0)*u,.03+2.75*v),cu)
-    cyl('Rod',(X+.10,-2.2,2.80),.014,4.6,'Y',mat('Brass','8f6a34',.3,.95),24); rug=fabric('Rug','6f7d74',500,0); box('RugB',-2.0,1.5,-3.0,-1.05,0,.014,rug,.006)
+    cyl('Rod',(X+.10,-2.2,2.80),.014,4.6,'Y',mat('Brass','8f6a34',.3,.95),24); rug=kit.pbr('Rug','caban',1/.42,coord='World',tint='b9c4bb',sat=.55,val=1.25,bump=3.,sheen=.25); [box(f'Fr{s}{i}',min(s*1.75-.25,s*1.75-.25+s*.05),max(s*1.75-.25,s*1.75-.25+s*.05),-3.0+.03*i+.008,-3.0+.03*i+.020,.002,.008,mat('Frg','d8cdb8',.95)) for s in(-1,1) for i in range(65)]; box('RugB',-2.0,1.5,-3.0,-1.05,0,.014,rug,.006)
     sx=-.45
     place('sofa_03',(sx,-.62,0),0); place('modern_coffee_table_02',(sx,-2.05,.012),0); place('side_table_01',(-2.12,-.55,0),0); place('potted_plant_01',(1.62,-.55,0),30,1.15); place('hanging_picture_frame_01',(1.62,-.03,1.62),0); place('modern_arm_chair_01',(1.75,-1.9,0),-65); place('ceramic_vase_01',(sx-.32,-2.02,.42),0)
     lm=lathe('Lamp',[(.0,0),(.075,.0),(.082,.02),(.045,.06),(.035,.14),(.05,.20),(.02,.25),(.012,.30)],(-2.12,-.55,.56),mat('LampB','7a5a3a',.35),64); sh=fabric('Shade','f0dcb8',700,.75); lathe('ShadeO',[(.15,.27),(.105,.50)],(-2.12,-.55,.56),sh,72)

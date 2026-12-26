@@ -14,7 +14,7 @@ class truck:
     """Rigid flatbed, nose toward +y, bed from y=-6 to y=2.4. Everything hangs on .root"""
     def __init__(s):
         root=s.root=D.objects.new('Truck',None); sc.collection.objects.link(root); K=[]
-        pt=mat('Cab','e9ebe8',.24,0,Coat_Weight=.8,Coat_Roughness=.05); dk=mat('Frame','15181a',.5,.4); rub=mat('Tyre','0c0c0d',.8); al=mat('Alu','c4c8cb',.28,.95); gl=mat('Glass','0a1013',.04,0,Coat_Weight=1.); tl=mat('Stripe',TEAL,.3,0,Coat_Weight=.7); red=emit('Tail','ff2412',9); amb=emit('Amb','ff9a2a',5); wd=wood('Deck','4d3825','7c5c3c',(1,14,14),.7)
+        pt=mat('Cab','dfe2df',.26,0,Coat_Weight=.9,Coat_Roughness=.05); dk=steel('Frame',(.03,.03,.032),(.10,.098,.095),.5,.35); rub=mat('Tyre','121213',.82); al=steel('Alu',(.42,.42,.42),(.68,.68,.67),.30,.18); gl=mat('Glass','0a1013',.04,0,Coat_Weight=1.); tl=steel('Stripe',(.2,.2,.2),(.45,.44,.42),.35,.12,(.010,.24,.20)); red=emit('Tail','ff2412',9); amb=emit('Amb','ff9a2a',5); wd=deck('Deck',1.1,'b9aa98',1.,.6,.5)
         for x in(-.42,.42): K.append(box('Beam',x-.05,x+.05,-6,5.1,.72,.98,dk,.01))
         K+=[box('Deck',-1.24,1.24,-6,2.4,1.10,1.18,wd,.004),box('EdgeL',-1.28,-1.22,-6.03,2.42,1.0,1.20,tl,.01),box('EdgeR',1.22,1.28,-6.03,2.42,1.0,1.20,tl,.01),box('Tailb',-1.28,1.28,-6.09,-6.0,.96,1.20,dk,.01),box('Headb',-1.26,1.26,2.42,2.50,1.1,2.35,tl,.02)]+[box('Cross',-1.2,1.2,-5.6+.8*i-.04,-5.6+.8*i+.04,.98,1.10,dk) for i in range(10)]
         # cab: a drawn profile pushed out sideways, corners rounded
@@ -22,17 +22,20 @@ class truck:
         for sx in(-1,1):
             q=[(3.28,1.62),(4.60,1.62),(4.42,2.42),(3.28,2.42)]; K.append(mesh(f'SideW{sx}',[(sx*1.206,y,z) for y,z in q],[(0,1,2,3)],gl,False)); K.append(box(f'Door{sx}',sx*1.2-.008,sx*1.2+.008,3.20,3.215,.95,2.5,dk)); K.append(box(f'Door2{sx}',sx*1.2-.008,sx*1.2+.008,4.60,4.612,.95,1.6,dk)); K.append(box(f'Hnd{sx}',sx*1.21-.02,sx*1.21+.02,3.30,3.50,1.38,1.42,dk,.006)); K.append(box(f'Mir{sx}',sx*1.52-.10,sx*1.52+.10,4.62,4.70,1.70,2.22,dk,.03)); K.append(box(f'MirA{sx}',min(sx*1.18,sx*1.5),max(sx*1.18,sx*1.5),4.60,4.63,2.16,2.20,dk)); K.append(box(f'Tl{sx}',sx*1.02-.20,sx*1.02+.20,-6.115,-6.085,1.0,1.13,red,.01)); K.append(box(f'Am{sx}',sx*.66-.08,sx*.66+.08,-6.115,-6.085,1.0,1.13,amb,.01)); K.append(box(f'Belt{sx}',sx*1.204-.006,sx*1.204+.006,2.76,4.84,1.18,1.34,tl))
             K+=[box(f'Mk{sx}{i}',sx*1.285-.01,sx*1.285+.01,-5.4+1.7*i,-5.3+1.7*i,1.06,1.12,amb) for i in range(5)]+[box(f'Gd{sx}{i}',sx*1.16-.02,sx*1.16+.02,-3.0,2.0,.48+.22*i,.56+.22*i,al,.01) for i in range(2)]
+        K+=[box('Visor',-1.05,1.05,4.44,4.72,2.60,2.68,dk,.02),box('Bump',-1.24,1.24,4.80,5.12,.42,.86,dk,.05),box('Grl',-.86,.86,4.86,4.92,.95,1.48,dk,.02),box('Cat',-.62,.62,-6.13,-6.08,.93,.97,al,.004)]+[box(f'Gs{i}',-.84,.84,4.91,4.94,1.0+.09*i,1.03+.09*i,al,.004) for i in range(5)]+[box(f'Bk{i}',-1.18,1.18,2.505,2.53,1.18+.16*i,1.24+.16*i,dk,.006) for i in range(7)]
+        dfl=[(2.76,2.86),(4.28,2.86),(3.35,3.52),(2.76,3.60)]; bm=bmesh.new(); f=bm.faces.new([bm.verts.new((-1.02,y,z)) for y,z in dfl]); e=bmesh.ops.extrude_face_region(bm,geom=[f]); bmesh.ops.translate(bm,vec=(2.04,0,0),verts=[v for v in e['geom'] if isinstance(v,bmesh.types.BMVert)]); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bmesh.ops.bevel(bm,geom=[q for q in bm.edges if q.calc_face_angle(0)>.3],offset=.09,segments=4,profile=.5,affect='EDGES'); me=D.meshes.new('Dfl'); bm.to_mesh(me); bm.free(); me.shade_smooth(); me.set_sharp_from_angle(angle=.7); K.append(ob('Dfl',me,pt))
+        for sx in(-1,1): K+=[box(f'St{sx}{i}',min(sx*1.02,sx*1.24),max(sx*1.02,sx*1.24),4.36,4.80,.50+.26*i,.54+.26*i,al,.006) for i in range(2)]+[box(f'Fl{sx}',sx*.98-.30,sx*.98+.30,-5.36,-5.33,.16,.80,rub,.004),cyl(f'Air{sx}',(sx*.78,-.6,.74),.13,1.1,'Y',al,32,bevel=.03),box(f'Bx{sx}',min(sx*.66,sx*1.18),max(sx*.66,sx*1.18),-2.05,-1.25,.46,.96,dk,.02),cyl(f'Rs{sx}',(sx*1.30,2.60,2.02),.055,1.0,'Z',dk,20)]+[box(f'Rf{sx}{i}',sx*.62-.02+.0,sx*.62+.02,-6.10,-6.095,1.02+.0,1.10,red) for i in range(1)]
         K+=[cyl('Tank',(-.98,1.4,.78),.27,1.0,'Y',al,40,bevel=.02),cyl('Exh',(.86,2.62,1.9),.075,2.2,'Z',al,32),box('Flap',-1.22,1.22,-5.95,-5.92,.38,.98,rub),box('Plate',-.26,.26,-6.12,-6.10,.78,.90,mat('Pl','e6e4da',.5))]
         s.wheels=[]; tp=[(.27,-.15),(.30,-.16),(.47,-.155),(.51,-.13),(.52,-.09),(.505,-.05),(.52,-.04),(.52,.04),(.505,.05),(.52,.09),(.51,.13),(.47,.155),(.30,.16),(.27,.15)]; rp=[(0,.06),(.10,.06),(.12,.11),(.16,.11),(.18,.02),(.24,.0),(.27,.14),(.285,.14),(.285,-.14)]
         for y,db in((3.75,0),(-3.35,1),(-4.62,1)):
             for sx in(-1,1):
                 for d in range(1+db):
-                    e=D.objects.new('Wh',None); sc.collection.objects.link(e); e.parent=root; e.location=(sx*(1.05-.34*d),y,.52); t=lathe('Ty',tp,(0,0,0),rub,56); r=lathe('Rim',rp,(0,0,0),al,48); L=[t,r]+[cyl('Nut',(.14*math.cos(k*.785),.14*math.sin(k*.785),.115),.014,.03,'Z',al,6) for k in range(8)]
+                    e=D.objects.new('Wh',None); sc.collection.objects.link(e); e.parent=root; e.location=(sx*(1.05-.34*d),y,.52); t=lathe('Ty',tp,(0,0,0),rub,56); r=lathe('Rim',rp,(0,0,0),al,48); L=[t,r]+[box('Tr',.512*math.cos(k*math.pi/24)-.018,.512*math.cos(k*math.pi/24)+.018,.512*math.sin(k*math.pi/24)-.018,.512*math.sin(k*math.pi/24)+.018,z-.036,z+.036,rub) for k in range(48) for z in(-.088,0,.088)]+[cyl('Nut',(.14*math.cos(k*.785),.14*math.sin(k*.785),.115),.014,.03,'Z',al,6) for k in range(8)]
                     for o in L: o.parent=e; o.rotation_euler=(0,sx*math.pi/2,0); o.location=Matrix.Rotation(sx*math.pi/2,3,'Y')@o.location
                     s.wheels.append(e)
                 K.append(lathe('Fend',[(.60,-.2),(.62,-.2),(.62,.2),(.60,.2)],(0,0,0),dk,48)); f=K[-1]; f.rotation_euler=(0,math.pi/2,0); f.location=(sx*.98,y,.52); f.scale=(1,1,1.0); 
                 me=f.data; bm=bmesh.new(); bm.from_mesh(me); bmesh.ops.delete(bm,geom=[v for v in bm.verts if v.co.x>-.12],context='VERTS'); bm.to_mesh(me); bm.free()
-        cem=concrete('Cem'); vol=concrete('Vol','volcanic'); FI=.0045 if LQ else .003; ST=[stack_mesh('TS0','3',1,0,6),stack_mesh('TS1','3',2,.3,6),stack_mesh('TS2','15',3,0,6)]; pw=wood('PalW','6b4b2d','96744c',(14,1,14),.75); st=mat('Strap','e08a1c',.6)
+        cem=concrete('Cem'); vol=concrete('Vol','volcanic'); FI=.0045 if LQ else .003; ST=[stack_mesh('TS0','3',1,0,6),stack_mesh('TS1','3',2,.3,6),stack_mesh('TS2','15',3,0,6)]; pw=deck('PalW',.9,'c4b6a4',1.,.72,.5); st=mat('Strap','e08a1c',.6)
         for i in range(4):
             for j in(-1,1): 
                 v=(i==1); o=inst(ST[(i+j)%3] if not v else ST[0],vol if v else cem,(j*.615,-5.3+1.27*i,1.30),(0,0,0),name='Load'); o.parent=root; p=box('Pal',j*.615-.6,j*.615+.6,-5.3+1.27*i-.6,-5.3+1.27*i+.6,1.18,1.295,pw); p.parent=root
@@ -40,7 +43,7 @@ class truck:
         rb=mat('Rebar','4b3b33',.55,.85); r=np.random.default_rng(1); 
         for k,(cx,cz) in enumerate(((-.72,1.38),(-.30,1.38))):
             for i in range(46): a=r.uniform(0,6.28); q=.15*math.sqrt(r.random()); o=cyl('Rb',(cx+q*math.cos(a),1.05,cz+q*math.sin(a)),.0085,2.5,'Y',rb,8); o.parent=root
-        tw=wood('Timber','a9794a','d3a874',(1,16,16),.6)
+        tw=deck('Timber',1.2,'ffffff',1.,1.05,.75)
         for i in range(5):
             for j in range(6): o=box('Tb',.10+.18*i,.27+.18*i,-.15+.02*r.random(),2.3-.05*r.random(),1.24+.105*j,1.335+.105*j,tw,.003); o.parent=root
         for o in K: o.parent=root
@@ -49,7 +52,7 @@ class house:
     """Concrete frame with block walls. .set(b,fly,plaster): b = how many blocks (0..1) stand, floor by floor; the rest are on their way."""
     NX,NY,FL,H=(4,3,4,3.2); BX,BY=3.285,3.285
     def __init__(s,seed=1,glow=6.):
-        NX,NY,FL,H,BX,BY=s.NX,s.NY,s.FL,s.H,s.BX,s.BY; s.LX,s.LY=NX*BX,NY*BY; X0,Y0=-s.LX/2,-s.LY/2; cm=mat('Conc','8d8a84',.88); fr=plaster('Frame','a09c94',.35,7); s.frame=[]; P=[];R=[]; s.win=[]
+        NX,NY,FL,H,BX,BY=s.NX,s.NY,s.FL,s.H,s.BX,s.BY; s.LX,s.LY=NX*BX,NY*BY; X0,Y0=-s.LX/2,-s.LY/2; cm=mat('Conc','8d8a84',.88); fr=paintw('Frame','brushed_concrete',1.6,(1.75,1.85,2.1),.006); s.frame=[]; P=[];R=[]; s.win=[]
         for f in range(FL+1): s.frame.append((f*H-.25 if f else -.1,box(f'Slab{f}',X0-.22,-X0+.22,Y0-.22,-Y0+.22,f*H-.25,f*H,fr,.01)))
         for f in range(FL):
             for i in range(NX+1):
