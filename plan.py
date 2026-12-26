@@ -1,6 +1,6 @@
 """plan.py [SHOT[:CHUNK] …] [--missing DIR] : job list for the workflow. No shot given = everything, landscape and portrait."""
 import sys,json,os
-SH={'home':('home.py',78,8),'rewind':('build.py',170,8),'raw':('raw.py',56,8),'mix':('raw.py',54,8),'mould':('plant.py',60,8),'birth':('plant.py',58,8),'yard':('yard.py',75,8),'press':('lab.py',48,12),'crush':('lab.py',64,9),'fire':('lab.py',66,7),'heart':('heart.py',72,9),'road':('road.py',66,9),'wall':('build.py',60,9),'lay':('build.py',44,11),'proj':('proj.py',78,9),'night':('home.py',64,8)}
+SH={'home':('home.py',78,8),'rewind':('build.py',170,8),'raw':('raw.py',122,8),'mix':('raw.py',104,8),'mould':('plant.py',60,8),'birth':('plant.py',58,8),'yard':('yard.py',75,8),'press':('lab.py',48,12),'crush':('lab.py',64,9),'fire':('lab.py',124,8),'heart':('heart.py',72,9),'road':('road.py',130,9),'wall':('build.py',60,9),'lay':('build.py',44,11),'proj':('proj.py',78,9),'night':('home.py',64,8)}
 def plan(names,miss=None):
     J=[]
     for q in names:

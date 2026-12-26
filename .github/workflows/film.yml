@@ -33,7 +33,7 @@ jobs:
         run: |
           [ -z "$F0" ] && unset F0; [ -z "$F1" ] && unset F1
           set -- $S; f=$1; shift; mkdir -p out
-          ~/blender/blender -b --factory-startup -P "$f" -- "$@" $A 2>&1 | tee log.txt | grep -E "STILL|FRAME|DONE|RT|Error|error|line |Traceback"; tail -40 log.txt > out/log_$1.txt; [ -n "$(find out -name '*.jpg')" ]
+          ~/blender/blender -b --factory-startup -P "$f" -- "$@" $A 2>&1 | tee log.txt | grep -E "STILL|FRAME|DONE|RT|Error|error|line |Traceback"; tail -40 log.txt > out/log_$1.txt; [ -n "$(find out -name '*.jpg' -o -name '*.webp')" ]
       - name: pack
         if: always() && matrix.job.f1
         env: {S: "${{ matrix.job.s }}"}

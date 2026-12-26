@@ -1,7 +1,7 @@
 # raw: from a pinch of dust up to the two heaps, black volcanic scoria and grey crushed stone. mix: inside the drum while everything tumbles and turns wet.
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from base import *
 def raw():
-    N=56; rng=np.random.default_rng(4); GL=Vector((-1,.30,.34)); grad('5f8fb4','f0d2ae','4a3526',1.5,(GL,'ffb469',4.,.90)); sun_from(GL,17,'ffd3a4',1.0); area('Fill',(2,-4,2.4),(0,0,.3),60,'bcd6ea',3); nk=area('NearK',(-1.1,-1.5,.75),(-.1,-.8,.05),26,'ffdcb0',.35)
+    N=122; rng=np.random.default_rng(4); GL=Vector((-1,.30,.34)); grad('5f8fb4','f0d2ae','4a3526',1.5,(GL,'ffb469',4.,.90)); sun_from(GL,17,'ffd3a4',1.0); area('Fill',(2,-4,2.4),(0,0,.3),60,'bcd6ea',3); nk=area('NearK',(-1.1,-1.5,.75),(-.1,-.8,.05),26,'ffdcb0',.35)
     hz=(tuple(lin('d9b698')[:3]),2600,1.0); hills=ridge('Hills',-1500,1500,300,1500,260,120,lambda u,v:-14+vss(300,760,v)*rugged(u,v,7,.0034)*(90+.10*v),rock_mat('Rock',haze=hz)); ridge('Gr',-400,400,-60,420,60,60,lambda u,v:-.06+.5*noise2(u*.05,v*.05,2)*vss(8,60,np.hypot(u,v)),ground_mat('Gd',(.13,.095,.07),(.26,.19,.135),.7))
     def H(x,y): 
         a=1.02-np.hypot(x+.98,(y-.55)*1.0)*.66; b=.98-np.hypot(x-.72,(y-.62))*.66; k=.06; return np.maximum(-.02,k*np.log(np.exp(a/k)+np.exp(b/k)))+.018*noise2(x*4,y*4,3)
@@ -16,14 +16,14 @@ def raw():
     C=cams([(0,(-.10,-1.17,.075),(-.10,-.80,.055),62,2.0,(-.10,-.97,.045)),(16,(-.16,-1.45,.17),(-.10,-.4,.14),50,2.4,(-.1,-.75,.08)),(38,(-.18,-2.75,.52),(-.12,.3,.42),34,4,(-.1,-.2,.3)),(55,(-.12,-3.35,.62),(-.12,.4,.47),32,5.6,(-.1,0,.4))],
            [(0,(-.10,-1.17,.075),(-.10,-.80,.055),52,2.0,(-.10,-.97,.045)),(16,(-.16,-1.45,.17),(-.10,-.4,.14),42,2.4,(-.1,-.75,.08)),(38,(-.18,-3.2,.62),(-.12,.3,.50),34,4,(-.1,-.2,.3)),(55,(-.12,-4.3,.78),(-.12,.4,.62),36,5.6,(-.1,0,.4))],off=[(0,0,0),(30,.12,0),(55,.13,0)],offP=[(0,0,0),(30,0,-.10),(55,0,-.12)])
     def upd(f):
-        t=f/25; C(f); nk.data.energy=26*(1-ss(18,40,f)); q=np.mod(ph+t*.9,1); d=.5*6.5*(q*.72)**2; top=2.55; Z=top-d; end=H(X0,Y0); Z=np.maximum(Z,end)
+        t=f/25; C(f); nk.data.energy=26*(1-ss(18,40,f)); q=np.mod(ph+f/28,1); d=.5*6.5*(q*.72)**2; top=2.55; Z=top-d; end=H(X0,Y0); Z=np.maximum(Z,end)
         P=np.stack([X0,Y0,Z],1); rr_=R0+q[:,None]*14
         fs[0].set(P,rr_,np.where(sd,ks,0)); fs[1].set(P,rr_,np.where(sd,0,ks))
         a=np.mod(dp[:,0]+t*(.05+.08*dp[:,1]),1); du.set(np.stack([np.where(dp[:,4]<.5,-.98,.72)+(dp[:,2]-.5)*(.5+2*a),.55+(dp[:,3]-.5)*(.4+1.2*a)-.3*a,.95+a*.5*(dp[:,1]-.2)],1),(.12+.40*a)*(np.minimum(1,(1-a)*4)))
         fl.set(np.stack([-1.6+3.2*mp[:,0]+.05*t*mp[:,1],-2.6+3*mp[:,1],.03+1.1*np.mod(mp[:,2]+t*.02,1)],1),.0011+.0022*mp[:,3]**3)
     go(N,upd,{'raw':(55,{'volcanic':(-.98,.1,.80),'grey':(.72,.1,.78)})})
 def mix():
-    N=54; rng=np.random.default_rng(8); grad('0b0f12','11161a','050505',.10); R=.78
+    N=104; rng=np.random.default_rng(8); grad('0b0f12','11161a','050505',.10); R=.78
     st=G('Steel'); P=st.P; n=st.noise(6,7,.7); sc_=st.noise(3,6,.7,st=(1,14,1)); cake=st.rng(st.noise(9,8,.72,dist=.5),.50,.60); c=st.mix(st.rng(n,.3,.7),(.22,.21,.20),(.46,.44,.41)); c=st.mix(st.mul(cake,.92),c,(.36,.345,.32)); st.bsdf(c,st.sub(.95,st.mul(cake,.95)),st.add(.26,st.add(st.mul(cake,.55),st.mul(sc_,.15))),st.bump(st.add(st.mul(cake,.006),st.mul(sc_,.0012)),1.,.9))
     drum=D.objects.new('Drum',None); sc.collection.objects.link(drum); th=np.linspace(0,2*np.pi,97)[:-1]; ys=[(-.98,.0),(-.95,.40),(-.9,.62),(-.55,R),(.75,R),(1.25,.40),(1.34,.40),(1.34,.44)]; V=[(r*math.cos(a),y,r*math.sin(a)) for y,r in ys for a in th]; F=[(j*96+i,(j+1)*96+i,(j+1)*96+(i+1)%96,j*96+(i+1)%96) for j in range(len(ys)-1) for i in range(96)]; o=mesh('Shell',V,F,st.m); o.data.set_sharp_from_angle(angle=.35); o.parent=drum
     for k in range(6):      # helical blades
@@ -45,7 +45,7 @@ def mix():
     du=Dust('Dust',60,dustmat('DustM','e9ddca',.22)); dp=rng.random((60,5))
     C=cams([(0,(0,1.30,.05),(0,0,-.05),24,2.8,(0,.3,-.2)),(26,(-.12,.95,.16),(.08,-.1,-.16),20,3.5,(.1,.1,-.3)),(53,(-.16,.80,.22),(.10,-.35,-.20),19,5.6,(.1,-.05,-.3))],[(0,(0,1.30,.05),(0,0,-.05),17,2.8,(0,.3,-.2)),(53,(-.10,.80,.22),(.08,-.3,-.18),16,4,(.1,0,-.3))],off=[(0,0,0),(30,.08,0)],offP=[(0,0,0),(30,0,-.06)])
     def upd(f):
-        t=f/25; C(f); drum.rotation_euler=(0,-t*2.1,0); wet=float(ss(12,46,f)); [setattr(m.node_tree.nodes['WET'].outputs[0],'default_value',wet) for m in mats]
+        t=f/25; C(f); drum.rotation_euler=(0,-f*math.pi/40*2/3,0); wet=float(ss(12,46,f)); [setattr(m.node_tree.nodes['WET'].outputs[0],'default_value',wet) for m in mats]
         u=np.mod(ph+t*.42*sp,1); a0,a1=math.radians(-128),math.radians(18); up=np.clip(u/.56,0,1); r=R-.03-.34*lay*np.sin(np.pi*np.clip(up*.86+.10,0,1))**.6; A=a0+(a1-a0)*up**.92; X=r*np.cos(A); Z=r*np.sin(A)
         q=np.clip((u-.56)/.44,0,1); xe,ze=(R-.03-.3*lay)*math.cos(a1),(R-.03-.3*lay)*math.sin(a1); xb,zb=(R-.05-.05*lay)*math.cos(a0),(R-.05-.05*lay)*math.sin(a0); fall=u>.56
         X=np.where(fall,xe+(xb-xe)*q**.9,X); Z=np.where(fall,ze+.10*np.sin(np.pi*np.minimum(1,q*1.6))+(zb-ze)*q**1.9,Z); rr2=np.hypot(X,Z); k=np.minimum(1,(R-.02)/np.maximum(rr2,1e-3)); sc2=.012+.030*fall
