@@ -5,7 +5,7 @@ import kit; from kit import *
 sc=kit.start(); D=bpy.data
 _a=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else ['x','L']; SHOT=_a[0]; TALL=len(_a)>1 and _a[1]=='P'; LQ=bool(os.environ.get('LQ'))
 if TALL: sc.render.resolution_x,sc.render.resolution_y=1080,1920
-TEAL='10b9a8'
+TEAL='008a70'
 # ---------------------------------------------------------------- block
 CELLS={'3':[(x,0,.09,.15) for x in(-.115,0,.115)],                                  # x, y, length, width of every hole
        '7':[(0,0,.31,.042)]+[(x,s*.0655,.083,.030) for x in(-.1145,0,.1145) for s in(-1,1)],

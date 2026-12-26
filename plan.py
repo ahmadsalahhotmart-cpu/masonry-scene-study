@@ -1,6 +1,6 @@
 """plan.py [SHOT[:CHUNK] …] [--missing DIR] : job list for the workflow. No shot given = everything, landscape and portrait."""
 import sys,json,os
-SH={'home':('home.py',78,8),'rewind':('build.py',170,8),'raw':('raw.py',122,8),'mix':('raw.py',104,8),'mould':('plant.py',60,8),'birth':('plant.py',58,8),'yard':('yard.py',75,8),'press':('lab.py',48,12),'crush':('lab.py',64,9),'fire':('lab.py',124,8),'heart':('heart.py',72,9),'road':('road.py',130,9),'wall':('build.py',60,9),'lay':('build.py',44,11),'proj':('proj.py',78,9),'night':('home.py',64,8)}
+SH={'home':('majlis.py',78,8),'facade':('villa.py',80,7),'hub':('villa.py',110,7),'rewind':('build.py',170,8),'raw':('raw.py',122,8),'mix':('raw.py',104,8),'mould':('plant.py',60,8),'birth':('plant.py',58,8),'yard':('yard.py',75,8),'press':('lab.py',48,12),'crush':('lab.py',64,9),'fire':('lab.py',124,8),'heart':('heart.py',72,9),'road':('road.py',130,9),'wall':('build.py',60,9),'lay':('build.py',44,11),'proj':('proj.py',78,9),'night':('majlis.py',64,8),'bars':('stories.py',78,7),'tie':('stories.py',44,9),'cage':('stories.py',84,7),'pour':('stories.py',88,7),'kit':('stories.py',96,7),'shut':('stories.py',92,7),'clamp':('stories.py',44,9),'strip':('stories.py',92,7),'cast':('stories.py',100,7),'relief':('stories.py',96,10)}
 USE={'home':(0,75),'rewind':(14,136)}      # only the frames the edit really uses
 def plan(names,miss=None):
     J=[]
