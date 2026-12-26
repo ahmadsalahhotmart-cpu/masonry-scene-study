@@ -2,10 +2,10 @@
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from base import *
 import yardkit as Y
 def rewind():
-    N=170; W_=grad('0c1a33','2c3d5c','0b0c10',1.,(Vector((.7,1,.03)),'ff9a5a',1.,.80)); BG=W_.nodes['BG']; GS=W_.nodes['GS']; S=sun_from((.7,.9,.3),0,'ffc48c',.8)
+    N=170; W_=grad('0c1a33','2c3d5c','0b0c10',1.,(Vector((.7,1,.03)),'ff9a5a',1.,-.2,13)); BG=W_.nodes['BG']; GS=W_.nodes['GS']; S=sun_from((.7,.9,.3),0,'ffc48c',.8)
     hz=(tuple(lin('56647f')[:3]),620,.42); rm=rock_mat('Rock',haze=hz); HZ=next(n for n in rm.node_tree.nodes if n.type=='EMISSION')
     h0=lambda x,y:vss(60,330,np.hypot(x,y))*(rugged(x,y,8,.0042)*62); ridge('Hills',-900,900,-900,900,260,260,lambda u,v:h0(u,v)-.15+vss(330,800,np.hypot(u,v))*rugged(u,v,9,.0026)*95,rm)
-    T=Y.town(1500,4,36,430,h0,1.,lambda x,y:(np.hypot(x+13,y+27)<17)); H=Y.house(3,1.5); gd=ground_mat('Site',(.13,.105,.08),(.28,.23,.175),.5); ridge('SiteG',-26,26,-26,26,160,160,lambda u,v:-.09+.10*noise2(u*.35,v*.35,2)*vss(7,12,np.hypot(u,v))+.0*u,gd)
+    T=Y.daytown(2600,4,40,430,h0,lambda x,y:np.hypot(x+13,y+27)<27,lit=1.); H=Y.house(3,1.5); gd=ground_mat('Site',(.13,.105,.08),(.28,.23,.175),.5); ridge('SiteG',-26,26,-26,26,160,160,lambda u,v:-.09+.10*noise2(u*.35,v*.35,2)*vss(7,12,np.hypot(u,v))+.0*u,gd)
     wl=[point(f'WL{i}',(math.cos(i*2.1)*11,math.sin(i*2.1)*11-3,5.5),0,'ffd6a0',.3) for i in range(3)]; ky=area('Moon',(-16,-20,22),(0,0,6),9000,'9db8ff',9); co=[point(f'Core{i}',(3.2*(i-.5),0,2.0+3.2*k),0,'ffad5c',.5) for i in(0,1) for k in range(4)]; pk=area('PileK',(-2.2,.9,1.5),(0,0,.1),0,'ffcf98',.5); pr=area('PileR',(1.8,1.6,1.0),(0,0,.1),0,'9fc0ff',.6)
     n=4000 if LQ else 14000; dp=np.random.default_rng(3).random((n,6)); gr=Swarm('Grain',[stone_mesh(70+i,2,.3,7) for i in range(4)],stone_mat('GrM',(.16,.15,.14),(.42,.38,.33),0,.85,.2),n,2); du=Dust('Dust',90,dustmat('DustM','c9ab86',.20)); pp=np.random.default_rng(6).random((90,5))
     fx=(-6.57+3.285*1+.40+.205,-4.93)      # the camera leaves from a wall next to a window on the second floor

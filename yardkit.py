@@ -105,8 +105,8 @@ def town(n=900,seed=4,rmin=34,rmax=420,h0=lambda x,y:0*x,lit=1.,avoid=None,day=F
 
 def dayblock(seed):
     """One block of flats seen by day: real openings with depth, balconies, wooden screens, wall units, tanks on the roof. Face attribute 'kd': 0 wall 1 glass 2 trim 3 wood 4 machine."""
-    r=np.random.default_rng(seed); bay=r.uniform(2.9,3.6); nx,ny=int(r.integers(4,7)),int(r.integers(3,6)); L,W=nx*bay,ny*bay; F=int(r.integers(4,9)); H=3.2; V=[];FA=[];K=[]
-    def q(a,b,c,d,k): n=len(V); V.extend((a,b,c,d)); FA.append((n,n+1,n+2,n+3)); K.append(k)
+    r=np.random.default_rng(seed); bay=r.uniform(2.9,3.6); nx,ny=int(r.integers(4,7)),int(r.integers(3,6)); L,W=nx*bay,ny*bay; F=int(r.integers(4,9)); H=3.2; V=[];FA=[];K=[];WR=[];rw=np.random.default_rng(seed+900)
+    def q(a,b,c,d,k,w=-1.): n=len(V); V.extend((a,b,c,d)); FA.append((n,n+1,n+2,n+3)); K.append(k); WR.append(w)
     def bx(f,u0,u1,d0,d1,z0,z1,k): 
         c=[f(u,d,z) for z in(z0,z1) for u,d in((u0,d0),(u1,d0),(u1,d1),(u0,d1))]; [q(c[a],c[b],c[e],c[g],k) for a,b,e,g in((0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7),(4,5,6,7),(3,2,1,0))]
     fs=[(nx,L,lambda u,d,z:(u-L/2,-W/2-d,z)),(ny,W,lambda u,d,z:(L/2+d,u-W/2,z)),(nx,L,lambda u,d,z:(L/2-u,W/2+d,z)),(ny,W,lambda u,d,z:(-L/2-d,W/2-u,z))]; ww=r.uniform(1.1,1.7); style=int(r.integers(0,3)); bal=[set(np.flatnonzero(r.random(n)<.36)) for n,_,_ in fs]; scr=r.random()<.45
@@ -119,7 +119,7 @@ def dayblock(seed):
                 if j==0 and s==0: w,lo,hi=bay*.40,z0+.15,z0+2.75
                 u0,u1=m-w,m+w; D_=.30
                 q(f(a,0,z0),f(b,0,z0),f(b,0,lo),f(a,0,lo),0); q(f(a,0,hi),f(b,0,hi),f(b,0,z0+H),f(a,0,z0+H),0); q(f(a,0,lo),f(u0,0,lo),f(u0,0,hi),f(a,0,hi),0); q(f(u1,0,lo),f(b,0,lo),f(b,0,hi),f(u1,0,hi),0)
-                q(f(u0,0,lo),f(u0,-D_,lo),f(u0,-D_,hi),f(u0,0,hi),0); q(f(u1,-D_,lo),f(u1,0,lo),f(u1,0,hi),f(u1,-D_,hi),0); q(f(u0,0,lo),f(u1,0,lo),f(u1,-D_,lo),f(u0,-D_,lo),0); q(f(u0,-D_,hi),f(u1,-D_,hi),f(u1,0,hi),f(u0,0,hi),0); q(f(u0,-D_,lo),f(u1,-D_,lo),f(u1,-D_,hi),f(u0,-D_,hi),1)
+                q(f(u0,0,lo),f(u0,-D_,lo),f(u0,-D_,hi),f(u0,0,hi),0); q(f(u1,-D_,lo),f(u1,0,lo),f(u1,0,hi),f(u1,-D_,hi),0); q(f(u0,0,lo),f(u1,0,lo),f(u1,-D_,lo),f(u0,-D_,lo),0); q(f(u0,-D_,hi),f(u1,-D_,hi),f(u1,0,hi),f(u0,0,hi),0); q(f(u0,-D_,lo),f(u1,-D_,lo),f(u1,-D_,hi),f(u0,-D_,hi),1,rw.random())
                 bx(f,m-.035,m+.035,-D_,-D_+.05,lo,hi,2); bx(f,u0,u1,-D_,-D_+.05,hi-.62,hi-.56,2); t=r.random()
                 if B:
                     bx(f,a+.18,b-.18,0,1.15,z0-.16,z0,2); 
@@ -135,13 +135,18 @@ def dayblock(seed):
     for i in range(int(r.integers(2,5))):
         x,y,R_=r.uniform(-L*.4,L*.4),r.uniform(-W*.38,W*.38),r.uniform(.55,.8); z=F*H+.5; n=16; [q((x+R_*math.cos(a),y+R_*math.sin(a),z),(x+R_*math.cos(b),y+R_*math.sin(b),z),(x+R_*math.cos(b),y+R_*math.sin(b),z+1.5),(x+R_*math.cos(a),y+R_*math.sin(a),z+1.5),5) for a,b in((k*6.2832/n,(k+1)*6.2832/n) for k in range(n))]; [q((x,y,z+1.85),(x+R_*math.cos(a),y+R_*math.sin(a),z+1.5),(x+R_*math.cos(b),y+R_*math.sin(b),z+1.5),(x,y,z+1.85),5) for a,b in((k*6.2832/n,(k+1)*6.2832/n) for k in range(n))]; bx(f,x-R_*.8,x+R_*.8,y-R_*.8,y+R_*.8,F*H,z,4)
     for i in range(int(r.integers(2,6))): x,y=r.uniform(-L*.42,L*.42),r.uniform(-W*.40,W*.40); bx(f,x-.5,x+.5,y-.45,y+.45,F*H+.1,F*H+1.0,4)
-    me=D.meshes.new(f'Day{seed}'); me.from_pydata(V,[],FA); me.validate(); a=me.attributes.new('kd','FLOAT','FACE'); a.data.foreach_set('value',np.array(K[:len(me.polygons)],np.float32)); return me,max(L,W)
-def daytown(n,seed,rmin,rmax,h0,avoid=None):
+    me=D.meshes.new(f'Day{seed}'); me.from_pydata(V,[],FA); assert not me.validate(); a=me.attributes.new('kd','FLOAT','FACE'); a.data.foreach_set('value',np.array(K,np.float32)); a=me.attributes.new('wr','FLOAT','FACE'); a.data.foreach_set('value',np.array(WR,np.float32)); a=me.attributes.new('wz','FLOAT','CORNER'); a.data.foreach_set('value',np.tile(np.array([0,0,1,1],np.float32),len(FA))); return me,max(L,W)
+def daytown(n,seed,rmin,rmax,h0,avoid=None,lit=0.):
     r=np.random.default_rng(seed); q=r.random(n)**.62; R=rmin+(rmax-rmin)*q; a=r.uniform(0,6.283,n); x,y=R*np.cos(a),R*np.sin(a); k=np.ones(n,bool) if avoid is None else ~avoid(x,y); x,y=x[k],y[k]; keep=[]
     for i in np.argsort(np.hypot(x,y)):
         if all((x[i]-x[j])**2+(y[i]-y[j])**2>19.5**2 for j in keep): keep.append(i)
     x,y=x[keep],y[keep]; m=len(x); g=G('Day'); at=g.t.nodes.new('ShaderNodeAttribute'); at.attribute_name='kd'; kd=at.outputs['Fac']; rd=g.n('ObjectInfo').outputs['Random']; P=g.n('NewGeometry').outputs['Position']; isk=lambda v:g.mul(g.ma('GREATER_THAN',kd,v-.5),g.ma('LESS_THAN',kd,v+.5))
     ra=g.n('ValToRGB',{0:rd}); ra.color_ramp.interpolation='CONSTANT'; e=ra.color_ramp.elements; cs=[(.60,.53,.43),(.50,.40,.29),(.68,.64,.57),(.43,.33,.24),(.62,.50,.36),(.55,.52,.48),(.66,.58,.46),(.38,.31,.25)]; e[0].position=0; e[0].color=(*cs[0],1); e[1].position=1/8; e[1].color=(*cs[1],1)
     for i,c in enumerate(cs[2:],2): e.new(i/8).color=(*c,1)
-    n1=g.noise(.35,6,.65,v=P); st=g.noise(1.6,5,.7,v=P,st=(1,1,.10)); c=g.mix(g.mul(g.rng(n1,.35,.75),.30),ra.outputs[0],(.25,.20,.155)); c=g.mix(g.mul(g.rng(st,.54,.80),.34),c,(.20,.165,.13)); c=g.mix(isk(2),c,(.58,.54,.47)); c=g.mix(isk(3),c,(.17,.085,.04)); c=g.mix(isk(4),c,(.50,.50,.48)); c=g.mix(isk(5),c,(.74,.73,.70)); c=g.mix(isk(1),c,(.025,.034,.040)); g.bsdf(c,0.,g.sub(.90,g.mul(isk(1),.80)),g.bump(g.noise(7,5,.6,v=P),.012,.3))
-    B=[dayblock(100+i) for i in range(5 if LQ else 12)]; s=Swarm('DayS',[b[0] for b in B],g.m,m,seed); s.set(np.stack([x,y,h0(x,y)-.3],1),np.stack([0*x,0*x,r.choice([0,.12,-.2,.4],m)+np.pi/2*r.integers(0,4,m)],1),np.ones(m)); print('daytown',m); return s
+    n1=g.noise(.35,6,.65,v=P); st=g.noise(1.6,5,.7,v=P,st=(1,1,.10)); c=g.mix(g.mul(g.rng(n1,.35,.75),.30),ra.outputs[0],(.25,.20,.155)); c=g.mix(g.mul(g.rng(st,.54,.80),.34),c,(.20,.165,.13)); c=g.mix(isk(2),c,(.58,.54,.47)); c=g.mix(isk(3),c,(.17,.085,.04)); c=g.mix(isk(4),c,(.50,.50,.48)); c=g.mix(isk(5),c,(.74,.73,.70)); c=g.mix(isk(1),c,(.025,.034,.040)); em={}
+    if lit:      # evening: about four windows in ten are lit, each with its own warmth, brighter towards the ceiling lamp, some behind a curtain
+        fa=lambda nm:(lambda q:(setattr(q,'attribute_name',nm),q.outputs['Fac'])[1])(g.t.nodes.new('ShaderNodeAttribute')); wr,wz=fa('wr'),fa('wz'); wh=g.n('TexWhiteNoise',{'Vector':g.vec(g.mul(wr,973.),g.mul(rd,517.),3.)}); cell=wh.outputs['Value']; c2=g.xyz(wh.outputs['Color'])[1]
+        LN=g.t.nodes.new('ShaderNodeValue'); LN.outputs[0].default_value=lit; on=g.mul(g.ma('GREATER_THAN',wr,-.5),g.ma('GREATER_THAN',cell,.60)); cur=g.ma('GREATER_THAN',c2,.55); inside=g.add(g.mul(g.sub(1.,cur),g.add(.30,g.mul(g.ma('POWER',wz,2.),1.1))),g.mul(cur,.55))
+        em=dict(emit=g.mix(c2,(1,.40,.13),(1,.68,.38)),est=g.mul(on,g.mul(LN.outputs[0],g.mul(inside,g.add(.6,g.mul(g.sub(cell,.6),2.6))))))
+    g.bsdf(c,0.,g.sub(.90,g.mul(isk(1),.80)),g.bump(g.noise(7,5,.6,v=P),.012,.3),**em)
+    B=[dayblock(100+i) for i in range(5 if LQ else 12)]; s=Swarm('DayS',[b[0] for b in B],g.m,m,seed); s.set(np.stack([x,y,h0(x,y)-.3],1),np.stack([0*x,0*x,r.choice([0,.12,-.2,.4],m)+np.pi/2*r.integers(0,4,m)],1),np.ones(m)); print('daytown',m); s.lit=LN if lit else None; return s
