@@ -37,7 +37,12 @@ elif K=='mesh':
     for s in range(7):
         z=.0045+s*.0165; ox,oy,an=q.normal(0,.006),q.normal(0,.006),q.normal(0,.006)
         for i in range(7): own(inst(me,bm[s%2],(ox,oy-.45+.15*i,z),(i+s,0,an),name='Wx')); own(inst(me,bm[(s+1)%2],(ox-.45+.15*i,oy,z+.0078),(i*2+s,0,math.pi/2+an),name='Wy'))
-fl=plane('Catch',(0,0,0),14,14,mat('CatchM','cfc9be',.9),'Z'); fl.is_shadow_catcher=True; s=rad/.30
+elif K=='bob':      # a mason's brass plumb bob on its cord, for the guide line of the page
+    P=[(0,.0),(.0016,.004),(.0035,.013),(.0105,.036),(.0165,.056),(.0185,.066),(.0185,.0705),(.0172,.072),(.0172,.0745),(.0185,.076),(.0185,.082),(.0165,.0865),(.0095,.089),(.0085,.0905),(.0085,.099),(.0078,.1005),(.0030,.1012),(.0,.1012)]; n_=96
+    V=[(r_*math.cos(2*math.pi*i/n_),r_*math.sin(2*math.pi*i/n_),z) for r_,z in P for i in range(n_)]; F=[(j*n_+i,j*n_+(i+1)%n_,(j+1)*n_+(i+1)%n_,(j+1)*n_+i) for j in range(len(P)-1) for i in range(n_)]; me=D.meshes.new('Bob'); me.from_pydata(V,[],F); me.update(); o=D.objects.new('Bob',me); sc.collection.objects.link(o); own(o)
+    g=G('Brass'); sc_=g.noise(420,3,.7); w_=g.noise(60,5,.65); g.bsdf(g.mix(g.rng(w_,.42,.70),(.72,.46,.16),(.42,.25,.085)),1.,g.add(.17,g.add(g.mul(w_,.16),g.mul(sc_,.07))),g.bump(g.mul(sc_,.00018),1.,.5)); me.materials.append(g.m); m_=o.modifiers.new('S','SUBSURF'); m_.levels=m_.render_levels=2; [setattr(p,'use_smooth',True) for p in me.polygons]
+    own(cyl('Cord',(0,0,.25),.0011,.30,'Z',mat('CordM','0a7a62',.8),12)); rad=.085; hgt=.075
+fl=plane('Catch',(0,0,0),14,14,mat('CatchM','cfc9be',.9),'Z'); fl.is_shadow_catcher=True; fl.hide_render=K=='bob'; s=rad/.30
 area('Key',(-1.0*s,-1.1*s,1.5*s),(0,0,hgt),62*s*s,'fff2df',.7*s); area('Rim',(1.3*s,.9*s,.9*s),(0,0,hgt),36*s*s,'dff3f0',.5*s); area('Soft',(.7*s,-1.7*s,.8*s),(0,0,hgt),16*s*s,'ffffff',1.6*s)
 el=math.radians(33); d=(2.38 if K[0]=='m' else 2.55)*s; C=cams([(0,(0,-d*math.cos(el),hgt+d*math.sin(el)),(0,0,hgt*.92),132,14)],off=[(0,0,0)],offP=[(0,0,0)]); C(0); bpy.context.view_layer.update()
 d_=frames_dir('t_'+K); a=sys.argv; S=range(0,N+2) if '--still' not in a else [int(q) for q in a[a.index('--still')+1].split(',')]
