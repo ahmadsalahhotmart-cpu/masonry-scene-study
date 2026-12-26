@@ -11,7 +11,7 @@ def art(e):
     m=.135*w; y=a[1]-.0015; o=mesh('ArtP',[(a[0]+m,y,a[2]+m),(b[0]-m,y,a[2]+m),(b[0]-m,y,b[2]-m),(a[0]+m,y,b[2]-m)],[(0,1,2,3)],g.m); uv=o.data.uv_layers.new(); [setattr(uv.data[i],'uv',q) for i,q in enumerate(((0,0),(1,0),(1,1),(0,1)))]; print('ART',a.round(3),b.round(3))
 def room():
     heaven('kiara_1_dawn',165,.20,.22,(.55,.72,1.10)); hz=(tuple(lin('3d4c6c')[:3]),2600,.22); rm=crag('Rock',26,haze=hz); h0=lambda x,y:vss(60,330,np.hypot(x,y))*(rugged(x,y,8,.006)*85)-13
-    ridge('Near',-440,-20,-440,440,200,300,lambda u,v:h0(u,v)-.2,rm); range_('Hills',8,5200,360,rm,-2100,-330,-900,1300,500,700,(.5,.55),z=-6); Y.town(1300,4,40,430,h0,1.2,lambda x,y:x>-24)
+    ridge('Near',-440,-20,-440,440,200,300,lambda u,v:h0(u,v)-.2,rm); range_('Hills',15,13000,340,rm,-2100,-330,-900,1300,500,700,(.28,.22),z=-6); Y.town(1300,4,40,430,h0,1.2,lambda x,y:x>-24)
     # wall of real blocks behind the plaster
     P=[];near=[]
     for r in range(15):

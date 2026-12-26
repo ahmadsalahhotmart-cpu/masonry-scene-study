@@ -4,7 +4,7 @@ import yardkit as Y
 def rewind():
     N=170; SK=heaven('kiara_1_dawn',55); S=sun_from((.7,.9,.3),0,'ffc48c',.8)
     hz=(tuple(lin('5b6684')[:3]),2600,.30); rm=crag('Rock',26,haze=hz); HZ=next(n for n in rm.node_tree.nodes if n.type=='EMISSION')
-    h0=lambda x,y:vss(60,330,np.hypot(x,y))*(rugged(x,y,8,.0042)*62); ridge('Near',-440,440,-440,440,300,300,lambda u,v:h0(u,v)-.15,rm); range_('Hills',8,5200,330,rm,-1500,1500,-1500,1500,760,760,(.5,.55),shape=lambda x,y:vss(380,800,np.hypot(x,y)),z=-1)
+    h0=lambda x,y:vss(60,330,np.hypot(x,y))*(rugged(x,y,8,.0042)*62); ridge('Near',-440,440,-440,440,300,300,lambda u,v:h0(u,v)-.15,rm); range_('Hills',15,13000,320,rm,-1500,1500,-1500,1500,760,760,(.28,.22),shape=lambda x,y:vss(380,800,np.hypot(x,y)),z=-1)
     T=Y.daytown(2600,4,40,430,h0,lambda x,y:np.hypot(x+13,y+27)<27,lit=1.); H=Y.house(3,1.5); gd=soil('Site','dry_ground_rocks',2.2,(.92,.86,.80),.05,.6); ridge('SiteG',-26,26,-26,26,160,160,lambda u,v:-.09+.10*noise2(u*.35,v*.35,2)*vss(7,12,np.hypot(u,v))+.0*u,gd)
     wl=[point(f'WL{i}',(math.cos(i*2.1)*11,math.sin(i*2.1)*11-3,5.5),0,'ffd6a0',.3) for i in range(3)]; ky=area('Moon',(-16,-20,22),(0,0,6),9000,'9db8ff',9); co=[point(f'Core{i}',(3.2*(i-.5),0,2.0+3.2*k),0,'ffad5c',.5) for i in(0,1) for k in range(4)]; pk=area('PileK',(-2.2,.9,1.5),(0,0,.1),0,'ffcf98',.5); pr=area('PileR',(1.8,1.6,1.0),(0,0,.1),0,'9fc0ff',.6)
     n=4000 if LQ else 14000; dp=np.random.default_rng(3).random((n,6)); gr=Swarm('Grain',[stone_mesh(70+i,2,.3,7) for i in range(4)],stone_mat('GrM',(.16,.15,.14),(.42,.38,.33),0,.85,.2),n,2); du=Dust('Dust',90,dustmat('DustM','c9ab86',.20)); pp=np.random.default_rng(6).random((90,5))
@@ -20,7 +20,7 @@ def rewind():
     go(N,upd)
 def site(): 
     heaven('klippad_sunrise_2',150,.62,.75); S=sun_from((-.74,-.58,.44),5.6,'ffd3a2',.7); hz=(tuple(lin('c9a88c')[:3]),3800,.55); rm=crag('Rock',26,haze=hz)
-    h0=lambda x,y:vss(60,330,np.hypot(x,y))*(rugged(x,y,8,.006)*85)-16; ridge('Near',-440,440,20,440,300,200,lambda u,v:h0(u,v)-.2,rm); range_('Hills',8,5200,360,rm,-1300,1300,330,2100,700,600,(.5,.55),shape=lambda x,y:vss(330,800,np.hypot(x,y)),z=-6); Y.daytown(2600,4,48,420,h0,lambda x,y:y<30)
+    h0=lambda x,y:vss(60,330,np.hypot(x,y))*(rugged(x,y,8,.006)*85)-16; ridge('Near',-440,440,20,440,300,200,lambda u,v:h0(u,v)-.2,rm); range_('Hills',15,13000,340,rm,-1300,1300,330,2100,700,600,(.28,.22),shape=lambda x,y:vss(330,800,np.hypot(x,y)),z=-6); Y.daytown(2600,4,48,420,h0,lambda x,y:y<30)
     fr=paintw('Fr','brushed_concrete',1.6,(1.85,1.95,2.2),.006); box('Slab',-4.2,4.2,-6,3.4,-.25,0,soil('SlabM','brushed_concrete',2.4,(1.5,1.55,1.75),.012,.6),.01); [box(f'Col{i}',x-.2,x+.2,-.2,.2,0,3.2,fr,.008) for i,x in enumerate((-2.15,2.15))]; box('Beam',-4.2,4.2,-.2,.2,2.95,3.3,fr,.01); [box(f'ColB{i}',x-.2,x+.2,3.0,3.4,0,3.2,fr,.008) for i,x in enumerate((-4,4))]
     r=np.random.default_rng(4); rb=mat('Rebar','4a382e',.6,.8); [cyl('Rb',(x+dx,dy,3.75),.009,1.0,'Z',rb,8) for x in(-2.15,2.15) for dx in(-.13,0,.13) for dy in(-.13,.13)]
     sc_=steel('Scaf',(.30,.30,.30),(.55,.55,.54),.42,.35); [cyl('Sc',(x,.95,1.6),.024,3.6,'Z',sc_,16) for x in(-1.8,0,1.8)]; [cyl('Sh',(0,.95,z),.022,4.6,'X',sc_,16) for z in(1.0,2.0)]

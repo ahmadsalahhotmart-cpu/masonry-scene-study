@@ -36,7 +36,7 @@ x0,y0,z0=our.location
 C=cams([(0,(x0-.42,y0-1.05,z0+.42),(x0,y0,z0),46,2.4,(x0,y0-.08,z0+.05)),(18,(x0-.70,y0-1.6,z0+.75),(x0,y0+.15,z0-.02),38,3.4,(x0,y0-.08,z0)),(44,(x0-1.9,y0-6.2,z0+5.2),(x0+.2,y0+9,z0-.6),30,6,(x0,y0+4,z0)),(74,(x0-3.6,y0-12.5,z0+10.2),(x0+1.6,y0+24,z0+3.6),27,9,(x0,y0+14,z0))],
        [(0,(x0-.42,y0-1.35,z0+.52),(x0,y0,z0),46,2.4,(x0,y0-.08,z0+.05)),(18,(x0-.70,y0-2.2,z0+1.0),(x0,y0+.15,z0-.02),38,3.4,(x0,y0-.08,z0)),(44,(x0-1.2,y0-6.8,z0+6.2),(x0+.2,y0+9,z0+.4),30,6,(x0,y0+4,z0)),(74,(x0-1.6,y0-12.5,z0+11.5),(x0+1.0,y0+26,z0+5.0),28,9,(x0,y0+14,z0))],off=[(0,.10,0),(40,.03,0),(74,0,.02)],offP=[(0,0,-.10),(74,0,-.10)],clip=(.05,4000))
 def upd(f):
-    t=f/25; C(f); d=ss(20,70,f); SK.set(lerp(.045,.80,d**1.4),lerp(.05,1.05,d**1.2),tuple(v3((.42,.62,1.15),(1,1,1),d))); S.data.energy=15*ss(34,70,f); el=lerp(.10,.24,ss(30,74,f)); S.rotation_quaternion=Vector((-.16,1,el)).to_track_quat('Z','Y')
+    t=f/25; C(f); d=ss(20,70,f); SK.set(lerp(.055,.80,d**1.1),lerp(.05,1.05,d**1.2),tuple(v3((.42,.62,1.15),(1,1,1),d))); S.data.energy=15*ss(34,70,f); el=lerp(.10,.24,ss(30,74,f)); S.rotation_quaternion=Vector((-.16,1,el)).to_track_quat('Z','Y')
     for l in LP: l.data.energy=1500*(1-ss(40,62,f))
     next(n for n in lm.node_tree.nodes if n.type=='EMISSION').inputs[1].default_value=30*(1-ss(40,62,f))+.3
     key.data.energy=34*(1-.9*d); warm.data.energy=13*(1-.8*d)
