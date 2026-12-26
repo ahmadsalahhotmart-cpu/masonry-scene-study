@@ -1,6 +1,7 @@
 """plan.py [SHOT[:CHUNK] …] [--missing DIR] : job list for the workflow. No shot given = everything, landscape and portrait."""
 import sys,json,os
 SH={'home':('home.py',78,8),'rewind':('build.py',170,8),'raw':('raw.py',122,8),'mix':('raw.py',104,8),'mould':('plant.py',60,8),'birth':('plant.py',58,8),'yard':('yard.py',75,8),'press':('lab.py',48,12),'crush':('lab.py',64,9),'fire':('lab.py',124,8),'heart':('heart.py',72,9),'road':('road.py',130,9),'wall':('build.py',60,9),'lay':('build.py',44,11),'proj':('proj.py',78,9),'night':('home.py',64,8)}
+USE={'home':(0,75),'rewind':(14,136)}      # only the frames the edit really uses
 def plan(names,miss=None):
     J=[]
     for q in names:
@@ -12,7 +13,7 @@ def plan(names,miss=None):
                 while e<len(m) and m[e]==m[e-1]+1 and e-i<c: e+=1
                 J.append({'s':t,'f0':m[i],'f1':m[e-1]+1}); i=e
         else:
-            k_=max(1,round(n/c)); b=[round(n*i/k_) for i in range(k_+1)]; J+=[{'s':t,'f0':x,'f1':y} for x,y in zip(b,b[1:])]
+            u0,u1=USE.get(k,(0,n)); m_=u1-u0; k_=max(1,round(m_/c)); b=[u0+round(m_*i/k_) for i in range(k_+1)]; J+=[{'s':t,'f0':x,'f1':y} for x,y in zip(b,b[1:])]
     return J
 if __name__=='__main__':
     a=sys.argv[1:]; miss=None
