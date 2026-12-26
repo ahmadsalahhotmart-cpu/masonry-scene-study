@@ -55,7 +55,7 @@ def flame(nm,s=1.):
     edge=g.mul(g.rng(u,0,.22),g.rng(u,1,.78)); k=g.sub(g.add(n,g.mul(edge,.42)),g.add(.40,g.mul(v,.62))); a=g.mul(g.rng(k,.0,.17),edge); hot=g.rng(k,.02,.36); R=g.n('ValToRGB',{0:hot}); e=R.color_ramp.elements; e[0].color=(.42,.030,.002,1); e[1].color=(1,.62,.20,1); q=e.new(.42); q.color=(1,.19,.018,1)
     em=g.n('Emission',{'Color':R.outputs[0],'Strength':g.mul(g.add(.7,g.mul(g.ma('POWER',hot,1.6),7.)),s)}); tr=g.n('BsdfTransparent'); mx=g.n('MixShader',{0:g.mul(a,.82)}); g.L(tr.outputs[0],mx.inputs[1]); g.L(em.outputs[0],mx.inputs[2]); g.L(mx.outputs[0],g.out.inputs[0]); return g.m,T
 def fire():
-    N=66; grad('0a0d12','14171c','050505',.25); fm,T=flame('Flame',.95); cem=concrete('Cem'); vol=concrete('Vol','volcanic'); mor=mat('Mortar','5d5952',.95)
+    N=66; grad('0a0d12','14171c','050505',.25); fm,T=flame('Flame',.72); cem=concrete('Cem'); vol=concrete('Vol','volcanic'); mor=mat('Mortar','5d5952',.95)
     low={k:block_mesh(k) for k in('3',)}; P1=[];P2=[]
     for r in range(9):      # left half grey, right half black, toothed where they meet
         for i in range(-6,7):
@@ -63,11 +63,11 @@ def fire():
             if abs(x)<2.46: (P1 if x<0.05 else P2).append((x,0,.10+r*.21))
     for nm,P,m in(('W1',P1,cem),('W2',P2,vol)): q=np.array(P); w=Swarm(nm,[low['3']],m,len(q),1); R=rng.normal(0,.006,(len(q),3)); R[:,2]+=np.pi*(rng.random(len(q))<.5); w.set(q,R,np.ones(len(q)))
     [box(f'Mo{r}',-2.5,2.5,-.088,.088,.198+r*.21,.2125+r*.21,mor) for r in range(8)]
-    hot=ground_mat('Hot',(.03,.025,.022),(.10,.085,.07),2.); box('FlF',-7,7,.12,8,-.05,0,hot); wd=wood('Parq','4a2f1b','85572f',(1.5,16,16),.28); [box(f'Pq{i}',-6,6,-.10-.14*(i+1)+.0015,-.10-.14*i-.0015,-.05,.0,wd) for i in range(28)]
+    box('Mid',-2.44,2.44,-.028,.028,0,1.885,mor); hot=ground_mat('Hot',(.03,.025,.022),(.10,.085,.07),2.); box('FlF',-7,7,.12,8,-.05,0,hot); wd=wood('Parq','4a2f1b','85572f',(1.5,16,16),.28); [box(f'Pq{i}',-6,6,-.10-.14*(i+1)+.0015,-.10-.14*i-.0015,-.05,.0,wd) for i in range(28)]
     try:
         place('modern_arm_chair_01',(-1.15,-.80,0),25); place('side_table_01',(-.35,-.55,0),0); place('potted_plant_01',(1.45,-.55,0),20,1.); place('desk_lamp_arm_01',(-.35,-.55,.55),200,.9)
     except Exception as x: print('Error: furniture',x)
-    point('LampP',(-.35,-.62,1.12),26,'ffcf96',.06); point('LampQ',(1.2,-.9,1.7),14,'ffd9a8',.2); area('Cool',(-1.5,-4.4,3.0),(0,-.2,.8),150,'b7c9e6',2.2); 
+    point('LampP',(-.35,-.62,1.12),40,'ffcf96',.06); point('LampQ',(-1.7,-1.0,1.9),40,'ffd9a8',.2); area('Cool',(-1.5,-4.4,3.0),(0,-.2,.8),330,'cfdcf0',2.4); 
     cards=[]
     for k in range(16 if not LQ else 12): 
         y=.42+.16*k; hgt=rng.uniform(1.7,2.7); wdt=rng.uniform(1.5,2.4); o=plane(f'Fl{k}',(0,0,0),wdt,hgt,fm); o.location=(rng.uniform(-2.2,2.2),y,hgt/2-.05); o.visible_shadow=False; cards.append(o)

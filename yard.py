@@ -27,7 +27,7 @@ pal=box('PalSrc',-.62,.62,-.62,.62,-.13,-.012,wood('PalW','5b4026','8b6a45',(14,
 inst(ST[0],cem,tuple(C0),(0,0,0),name='Home'); FI=.0034 if LQ else .0022; our=inst(block_mesh('3',FI),concrete('Our','cement',True,mark=True),(C0[0]-.02,C0[1]-.40,C0[2]+1.303),(0,0,.09),name='Ours')
 near=[inst(block_mesh('3',FI),concrete(f'N{i}','cement',True),(C0[0]+x,C0[1]+y,C0[2]+1.302),(0,0,a),name=f'Nr{i}') for i,(x,y,a) in enumerate(((.40,-.405,-.04),(-.42,-.19,1.60),(.02,-.19,.02)))]
 hz=(tuple(lin('c98f78')[:3]),1500,.7); rm=rock_mat('Rock',haze=hz); HZ=next(n for n in rm.node_tree.nodes if n.type=='EMISSION')
-ridge('Hills',-1300,1300,300,1500,320,150,lambda u,v:-8+vss(300,700,v)*rugged(u,v,11,.0040)*(120+.13*v),rm); ridge('Gr',-300,300,-40,260,80,60,lambda u,v:.0*u-.002+.25*noise2(u*.05,v*.05,2)*vss(46,90,np.hypot(u,v*.4)),ground_mat('Gd',(.15,.125,.10),(.30,.255,.205),.35,.9,.6))
+ridge('Hills',-1300,1300,300,1500,320,150,lambda u,v:-8+vss(300,700,v)*rugged(u,v,11,.0040)*(34+.055*v),rm); ridge('Gr',-300,300,-40,260,80,60,lambda u,v:.0*u-.002+.25*noise2(u*.05,v*.05,2)*vss(46,90,np.hypot(u,v*.4)),ground_mat('Gd',(.15,.125,.10),(.30,.255,.205),.35,.9,.6))
 lm=emit('LampM','ffd9a0',30); LP=[]
 for x in(-12.2,10.5,-34.8,33):
     for y in(12.8,48.5): cyl('Pole',(x,y,4),.06,8,'Z',mat('PoleM','30363a',.5,.7),16); box('Lh',x-.5,x+.5,y-.1,y+.1,7.9,8.02,lm); LP.append(point('L',(x,y-.2,7.6),0,'ffcf8e',.25))
@@ -37,7 +37,7 @@ x0,y0,z0=our.location
 C=cams([(0,(x0-.42,y0-1.05,z0+.42),(x0,y0,z0),46,2.4,(x0,y0-.08,z0+.05)),(18,(x0-.70,y0-1.6,z0+.75),(x0,y0+.15,z0-.02),38,3.4,(x0,y0-.08,z0)),(44,(x0-1.9,y0-6.2,z0+5.2),(x0+.2,y0+9,z0-.6),30,6,(x0,y0+4,z0)),(74,(x0-3.6,y0-12.5,z0+10.2),(x0+1.6,y0+24,z0+3.6),27,9,(x0,y0+14,z0))],
        [(0,(x0-.42,y0-1.35,z0+.52),(x0,y0,z0),46,2.4,(x0,y0-.08,z0+.05)),(18,(x0-.70,y0-2.2,z0+1.0),(x0,y0+.15,z0-.02),38,3.4,(x0,y0-.08,z0)),(44,(x0-1.2,y0-6.8,z0+6.2),(x0+.2,y0+9,z0+.4),30,6,(x0,y0+4,z0)),(74,(x0-1.6,y0-12.5,z0+11.5),(x0+1.0,y0+26,z0+5.0),28,9,(x0,y0+14,z0))],off=[(0,.10,0),(40,.03,0),(74,0,.02)],offP=[(0,0,-.10),(74,0,-.10)],clip=(.05,4000))
 def upd(f):
-    t=f/25; C(f); d=ss(20,70,f); BG.inputs[1].default_value=lerp(.055,1.7,d**1.4); GS.inputs[1].default_value=lerp(1.5,6,d); S.data.energy=26*ss(34,70,f); el=lerp(.10,.24,ss(30,74,f)); S.rotation_quaternion=Vector((-.62,1,el)).to_track_quat('Z','Y'); HZ.inputs[1].default_value=lerp(.02,1.25,d**1.5)
+    t=f/25; C(f); d=ss(20,70,f); BG.inputs[1].default_value=lerp(.075,1.5,d**1.3); GS.inputs[1].default_value=lerp(1.5,6,d); S.data.energy=26*ss(34,70,f); el=lerp(.10,.24,ss(30,74,f)); S.rotation_quaternion=Vector((-.62,1,el)).to_track_quat('Z','Y'); HZ.inputs[1].default_value=lerp(.02,1.25,d**1.5)
     for l in LP: l.data.energy=1500*(1-ss(40,62,f))
     next(n for n in lm.node_tree.nodes if n.type=='EMISSION').inputs[1].default_value=30*(1-ss(40,62,f))+.3
     key.data.energy=34*(1-.9*d); warm.data.energy=13*(1-.8*d)

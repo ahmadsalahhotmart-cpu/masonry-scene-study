@@ -1,12 +1,12 @@
 # raw: from a pinch of dust up to the two heaps, black volcanic scoria and grey crushed stone. mix: inside the drum while everything tumbles and turns wet.
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from base import *
 def raw():
-    N=56; rng=np.random.default_rng(4); GL=Vector((-1,.30,.34)); grad('5f8fb4','f0d2ae','4a3526',1.5,(GL,'ffb469',4.,.90)); sun_from(GL,17,'ffd3a4',1.0); area('Fill',(2,-4,2.4),(0,0,.3),60,'bcd6ea',3)
-    hz=(tuple(lin('d9b698')[:3]),2600,1.0); hills=ridge('Hills',-1500,1500,300,1500,260,120,lambda u,v:-14+vss(300,760,v)*rugged(u,v,7,.0034)*(90+.10*v),rock_mat('Rock',haze=hz)); ridge('Gr',-400,400,-20,420,60,40,lambda u,v:-.06+.5*noise2(u*.05,v*.05,2)*vss(8,60,np.hypot(u,v)),ground_mat('Gd',(.13,.095,.07),(.26,.19,.135),.7))
+    N=56; rng=np.random.default_rng(4); GL=Vector((-1,.30,.34)); grad('5f8fb4','f0d2ae','4a3526',1.5,(GL,'ffb469',4.,.90)); sun_from(GL,17,'ffd3a4',1.0); area('Fill',(2,-4,2.4),(0,0,.3),60,'bcd6ea',3); nk=area('NearK',(-1.1,-1.5,.75),(-.1,-.8,.05),26,'ffdcb0',.35)
+    hz=(tuple(lin('d9b698')[:3]),2600,1.0); hills=ridge('Hills',-1500,1500,300,1500,260,120,lambda u,v:-14+vss(300,760,v)*rugged(u,v,7,.0034)*(90+.10*v),rock_mat('Rock',haze=hz)); ridge('Gr',-400,400,-60,420,60,60,lambda u,v:-.06+.5*noise2(u*.05,v*.05,2)*vss(8,60,np.hypot(u,v)),ground_mat('Gd',(.13,.095,.07),(.26,.19,.135),.7))
     def H(x,y): 
         a=1.02-np.hypot(x+.98,(y-.55)*1.0)*.66; b=.98-np.hypot(x-.72,(y-.62))*.66; k=.06; return np.maximum(-.02,k*np.log(np.exp(a/k)+np.exp(b/k)))+.018*noise2(x*4,y*4,3)
-    n=7000 if LQ else 34000; near=rng.random(n)<.40; x=np.where(near,rng.uniform(-.75,.65,n),rng.uniform(-2.6,2.5,n)); y=np.where(near,rng.uniform(-1.05,.2,n),rng.uniform(-1.05,1.3,n)); side=(x+.10*noise2(y*3,x*3,9)*2+.12)<0; s=np.where(near,.0085,.0145)*(.55+1.1*rng.random(n)**2)*(1.7 if LQ else 1)
-    ridge('Core',-3,3,-1.4,2.2,160,120,lambda u,v:H(u,v)-.012,ground_mat('CoreM',(.05,.045,.04),(.10,.09,.08),6))
+    n=9000 if LQ else 46000; near=rng.random(n)<.40; x=np.where(near,rng.uniform(-.75,.65,n),np.where(rng.random(n)<.62,rng.uniform(-2.6,-.1,n),rng.uniform(-.1,2.5,n))); y=np.where(near,rng.uniform(-1.05,.2,n),rng.uniform(-1.05,1.3,n)); side=(x+.10*noise2(y*3,x*3,9)*2+.12)<0; s=np.where(near,.0085,.0145)*(.55+1.1*rng.random(n)**2)*(1.7 if LQ else 1)
+    ridge('Core',-3,3,-1.4,2.2,160,120,lambda u,v:H(u,v)-.012-.09*vss(1.0,1.35,-v),ground_mat('CoreM',(.05,.045,.04),(.10,.09,.08),6))
     V=[stone_mesh(i,3,.42,6) for i in range(5)]; G_=[stone_mesh(20+i,3,.22,11) for i in range(5)]; vm=stone_mat('Scoria',(.018,.014,.013),(.075,.045,.036),1.,.92,.16); gm=[stone_mat('Grey',(.13,.125,.12),(.34,.33,.31)),stone_mat('Grey2',(.20,.17,.14),(.42,.37,.31))]
     for nm,me,m,k in(('SV',V,vm,side),('SG',G_,gm,~side)):
         q=k.sum(); w=Swarm(nm,me,m,int(q),3); w.set(np.stack([x[k],y[k],H(x[k],y[k])+s[k]*.35],1),rng.uniform(0,6.28,(q,3)),s[k])
@@ -16,7 +16,7 @@ def raw():
     C=cams([(0,(-.10,-1.17,.075),(-.10,-.80,.055),62,2.0,(-.10,-.97,.045)),(16,(-.16,-1.45,.17),(-.10,-.4,.14),50,2.4,(-.1,-.75,.08)),(38,(-.18,-2.75,.52),(-.12,.3,.42),34,4,(-.1,-.2,.3)),(55,(-.12,-3.35,.62),(-.12,.4,.47),32,5.6,(-.1,0,.4))],
            [(0,(-.10,-1.17,.075),(-.10,-.80,.055),52,2.0,(-.10,-.97,.045)),(16,(-.16,-1.45,.17),(-.10,-.4,.14),42,2.4,(-.1,-.75,.08)),(38,(-.18,-3.2,.62),(-.12,.3,.50),34,4,(-.1,-.2,.3)),(55,(-.12,-4.3,.78),(-.12,.4,.62),36,5.6,(-.1,0,.4))],off=[(0,0,0),(30,.12,0),(55,.13,0)],offP=[(0,0,0),(30,0,-.10),(55,0,-.12)])
     def upd(f):
-        t=f/25; C(f); q=np.mod(ph+t*.9,1); d=.5*6.5*(q*.72)**2; top=2.55; Z=top-d; end=H(X0,Y0); Z=np.maximum(Z,end)
+        t=f/25; C(f); nk.data.energy=26*(1-ss(18,40,f)); q=np.mod(ph+t*.9,1); d=.5*6.5*(q*.72)**2; top=2.55; Z=top-d; end=H(X0,Y0); Z=np.maximum(Z,end)
         P=np.stack([X0,Y0,Z],1); rr_=R0+q[:,None]*14
         fs[0].set(P,rr_,np.where(sd,ks,0)); fs[1].set(P,rr_,np.where(sd,0,ks))
         a=np.mod(dp[:,0]+t*(.05+.08*dp[:,1]),1); du.set(np.stack([np.where(dp[:,4]<.5,-.98,.72)+(dp[:,2]-.5)*(.5+2*a),.55+(dp[:,3]-.5)*(.4+1.2*a)-.3*a,.95+a*.5*(dp[:,1]-.2)],1),(.12+.40*a)*(np.minimum(1,(1-a)*4)))

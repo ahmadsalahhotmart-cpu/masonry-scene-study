@@ -1,11 +1,11 @@
 # The heart of the block: a dark studio. The family of sizes hangs in the air, the two hollow patterns open up, and the camera leaves through a hole.
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from base import *
-N=72; grad('0b1012','10181a','050708',.6); bk=plane('Back',(0,5.5,.6),16,9,emit('BackM','1f5a55',1.),'Y'); nt=D.materials['BackM'].node_tree; e=next(n for n in nt.nodes if n.type=='EMISSION'); tc=nt.nodes.new('ShaderNodeTexCoord'); mp=nt.nodes.new('ShaderNodeMapping'); mp.inputs['Location'].default_value=(-1.0,-1.0,0); mp.inputs['Scale'].default_value=(2,2,2); gr=nt.nodes.new('ShaderNodeTexGradient'); gr.gradient_type='SPHERICAL'; mu=nt.nodes.new('ShaderNodeMath'); mu.operation='MULTIPLY'; mu.inputs[1].default_value=.42; nt.links.new(tc.outputs['UV'],mp.inputs[0]); nt.links.new(mp.outputs[0],gr.inputs[0]); nt.links.new(gr.outputs[1],mu.inputs[0]); nt.links.new(mu.outputs[0],e.inputs[1]); bk.visible_glossy=False
+N=72; grad('0b1012','10181a','050708',.6); bk=plane('Back',(0,5.5,.6),15,11,emit('BackM','17766c',1.),'Y'); nt=D.materials['BackM'].node_tree; e=next(n for n in nt.nodes if n.type=='EMISSION'); tc=nt.nodes.new('ShaderNodeTexCoord'); mp=nt.nodes.new('ShaderNodeMapping'); mp.inputs['Location'].default_value=(-1.0,-1.0,0); mp.inputs['Scale'].default_value=(2,2,2); gr=nt.nodes.new('ShaderNodeTexGradient'); gr.gradient_type='SPHERICAL'; mu=nt.nodes.new('ShaderNodeMath'); mu.operation='MULTIPLY'; mu.inputs[1].default_value=.75; nt.links.new(tc.outputs['UV'],mp.inputs[0]); nt.links.new(mp.outputs[0],gr.inputs[0]); nt.links.new(gr.outputs[1],mu.inputs[0]); nt.links.new(mu.outputs[0],e.inputs[1]); bk.visible_glossy=False
 FI=.0032 if LQ else .0017
 cem=concrete('Cem','cement',True); vol=concrete('Vol','volcanic',True); our=concrete('Our','cement',True,mark=True)
 A=inst(block_mesh('3',FI),our,name='A'); B=inst(block_mesh('7',FI),vol,name='B'); fam=[inst(block_mesh('15',FI),cem,name='C'),inst(block_mesh('10',FI),vol,name='D'),inst(block_mesh('solid',FI),cem,name='E')]
-floor=plane('Floor',(0,0,-.62),30,30,mat('Fl','0a0e10',.32),'Z')
-area('Key',(-1.7,-1.9,1.5),(0,0,0),190,'fff1df',.8,.8); area('Rim',(1.6,1.6,1.1),(0,0,0),150,'9fe8df',.4,1.4,spec=.0); area('RimL',(-1.9,1.2,.7),(0,0,0),120,'ffd2a0',.4,1.4,spec=0); area('Top',(0,.2,2.2),(0,0,0),70,'dfe9f2',1.6); area('Low',(.6,-2.4,-.2),(0,0,0),30,'ffb978',1.4,.4)
+mo=Dust('Mote',260,dustmat('MoteM','ffe6c4',.8,.9)); mp_=np.random.default_rng(3).random((260,4))
+area('Key',(-1.7,-1.9,1.5),(0,0,0),118,'fff1df',.8,.8); area('Rim',(1.6,1.6,1.1),(0,0,0),190,'9fe8df',.4,1.4,spec=.0); area('RimL',(-1.9,1.2,.7),(0,0,0),170,'ffd2a0',.4,1.4,spec=0); area('Top',(0,.2,2.2),(0,0,0),70,'dfe9f2',1.6); area('Low',(.6,-2.4,-.2),(0,0,0),30,'ffb978',1.4,.4)
 hole=point('Hole',(0,0,0),0,'ffe2bd',.05)
 glow=plane('Beyond',(0,2.2,0),5,5,emit('BeyondM','ffd9a6',1.)); GM=next(n for n in D.materials['BeyondM'].node_tree.nodes if n.type=='EMISSION'); glow.visible_diffuse=False; glow.visible_glossy=False
 def place_(o,p,r): o.location=p; o.rotation_euler=[math.radians(x) for x in r]
@@ -20,5 +20,5 @@ def upd(f):
         q=ss(12+4*i,40+3*i,f); t=((-.44+.45*i,-.02,-.20) if not TALL else (-.33+.33*i,.0,-.22)); p=v3((1.3,1.0,-.4+.3*i),t,q); r=72
         place_(o,p,(lerp(20,r,q),0,lerp(80,-22+4*math.sin(f/20+i),q)*(1-e*.4)))
     hole.location=A.location+Vector((0,.35,0)); hole.data.energy=14*ss(40,66,f); GM.inputs[1].default_value=9*ss(52,71,f)**2; glow.hide_render=f<50
-    C(f)
+    C(f); mo.set(np.stack([-1.4+2.8*mp_[:,0]+.02*f/25,-1.2+3*mp_[:,1],-.8+1.7*np.mod(mp_[:,2]+f/25*.02,1)],1),.0012+.0028*mp_[:,3]**3)
 go(N,upd,{'heart':(46,{'three':(-.27,-.10,.21),'seven':(.22,-.1,.21),'sizes':(.46,-.02,-.13)})})
