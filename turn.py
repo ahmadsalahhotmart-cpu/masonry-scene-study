@@ -40,7 +40,9 @@ elif K=='mesh':
 fl=plane('Catch',(0,0,0),14,14,mat('CatchM','cfc9be',.9),'Z'); fl.is_shadow_catcher=True; s=rad/.30
 area('Key',(-1.0*s,-1.1*s,1.5*s),(0,0,hgt),62*s*s,'fff2df',.7*s); area('Rim',(1.3*s,.9*s,.9*s),(0,0,hgt),36*s*s,'dff3f0',.5*s); area('Soft',(.7*s,-1.7*s,.8*s),(0,0,hgt),16*s*s,'ffffff',1.6*s)
 el=math.radians(33); d=(2.38 if K[0]=='m' else 2.55)*s; C=cams([(0,(0,-d*math.cos(el),hgt+d*math.sin(el)),(0,0,hgt*.92),132,14)],off=[(0,0,0)],offP=[(0,0,0)]); C(0); bpy.context.view_layer.update()
-d_=frames_dir('t_'+K); a=sys.argv; S=range(0,N) if '--still' not in a else [int(q) for q in a[a.index('--still')+1].split(',')]
+d_=frames_dir('t_'+K); a=sys.argv; S=range(0,N+2) if '--still' not in a else [int(q) for q in a[a.index('--still')+1].split(',')]
 if '--still' in a: r.resolution_percentage=int(float(os.environ.get('SCALE','.5'))*100)
+def look(f):      # 48 and 49 are the two close pictures of the gallery: along the surface, and from above
+    C2=cams([(0,(-.30*d,-.52*d,hgt+.26*d),(-.10*s*.3,-.04*s,hgt*1.1),105,9)],off=[(0,0,0)],offP=[(0,0,0)]) if f==N else cams([(0,(0,-.30*d,hgt+.92*d),(0,0,hgt*.6),118,14)],off=[(0,0,0)],offP=[(0,0,0)]) if f==N+1 else C; C2(0)
 for f in S:
-    H.rotation_euler=(0,0,math.radians(-32)+2*math.pi*f/N); t0=time.time(); sc.render.filepath=f'{d_}/{f:02d}.webp'; bpy.ops.render.render(write_still=True); print('STILL',K,f,round(time.time()-t0,1),flush=True)
+    look(f); H.rotation_euler=(0,0,math.radians(-32)+(2*math.pi*f/N if f<N else .25)); bpy.context.view_layer.update(); t0=time.time(); sc.render.filepath=f'{d_}/{f:02d}.webp'; bpy.ops.render.render(write_still=True); print('STILL',K,f,round(time.time()-t0,1),flush=True)

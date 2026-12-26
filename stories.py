@@ -110,17 +110,18 @@ def pour():
         C(f); hx,hy=path_(f); D2=np.full(U.shape,9.); 
         for i in range(0,int(f)+1,3): x,y=hist[i]; age=(f-i); R=.40+.62*(1-math.exp(-age/16)); D2=np.minimum(D2,np.hypot(U-x,(V-y)*1.05)/R)
         d=D2+.30*(n1-.5)+.10*(n2-.5); lev=np.clip((1.10-d)/.22,0,1); lev=lev*lev*(3-2*lev); heap=.085*np.exp(-((U-hx)**2+(V-hy)**2)/.045)+.030*np.exp(-((U-hx)**2+(V-hy)**2)/.35); z=-.075+lev*(.128+.016*(n1-.5)+.020*(n2-.5)+.007*(n3-.5))+heap*lev+.006*np.sin(np.hypot(U-hx,V-hy)*38-f*1.1)*np.exp(-np.hypot(U-hx,V-hy)*4.5)*lev; buf[...,2]=z; o.data.vertices.foreach_set('co',buf.ravel()); o.data.update()
-        top=.95+.02*math.sin(f*.2); HS.location=(hx-.05,hy+.02,top); HS.rotation_euler=(-.10+.02*math.sin(f*.15),.12,0); zz=lerp(top+.05,.10,1)*0+top+.04-(top-.09)*tt**1.0; rr_=(.058-.012*np.sin(np.pi*np.minimum(1,tt*1.3))+.030*np.clip((tt-.85)/.15,0,1)**2)*(1+.16*(noise2(aa*2.2+11,tt*5-f*.55,4,4)-.5)*2+.08*np.sin(aa*3+tt*6-f*.8)); x=hx-.05*(1-tt)+rr_*np.cos(aa); y=hy+.02*(1-tt)+rr_*np.sin(aa); so.data.vertices.foreach_set('co',np.stack([x,y,zz],-1).astype(np.float32).ravel()); so.data.update()
+        top=(.95 if TALL else .60)+.02*math.sin(f*.2); HS.location=(hx-.05,hy+.02,top); HS.rotation_euler=(-.10+.02*math.sin(f*.15),.12,0); zz=lerp(top+.05,.10,1)*0+top+.04-(top-.09)*tt**1.0; rr_=(.058-.012*np.sin(np.pi*np.minimum(1,tt*1.3))+.030*np.clip((tt-.85)/.15,0,1)**2)*(1+.16*(noise2(aa*2.2+11,tt*5-f*.55,4,4)-.5)*2+.08*np.sin(aa*3+tt*6-f*.8)); x=hx-.05*(1-tt)+rr_*np.cos(aa); y=hy+.02*(1-tt)+rr_*np.sin(aa); so.data.vertices.foreach_set('co',np.stack([x,y,zz],-1).astype(np.float32).ravel()); so.data.update()
         t=np.mod(bp[:,0]+f/14,1); a=bp[:,1]*6.283; v=.30+.55*bp[:,2]; SP.set(np.stack([hx+np.cos(a)*(.06+v*t*.9),hy+np.sin(a)*(.06+v*t*.9),.07+(.55+.9*bp[:,3])*t*.55-1.5*(t*.55)**2*2.2],1),bp[:,:3]*6+t[:,None]*8,(.0022+.0075*bp[:,4]**3)*(t<.8))
     go(N,upd,{'pour':(87,{'wet':(.4,-.2,.08)})})
 # ================================================================ MATERIALS
 LAY=[('m87',(-1.35,1.05),.10,.92),('m100',(-.10,1.12),-.06,.80),('m77',(1.12,1.10),.10,.95),('m99',(2.10,.72),1.35,.62),('m83',(-1.92,.42),.25,.70),('m102',(-1.02,.44),-.14,.95),('m98',(-.18,.50),.10,1.15),('m89',(.62,.48),-.20,1.20),('m88',(1.42,.36),.50,.80),('m80',(-1.88,-.42),-.12,.62),('m86',(-1.32,-.10),0,1.10),('m101',(-.74,-.12),.3,1.0),('m79',(-.18,.06),.30,.95),('m72',(.32,.02),-.30,1.15),('m104',(.80,-.02),.4,1.45),('m97',(1.18,-.12),-.6,1.45),('m65',(1.66,-.22),.5,1.25),('m75',(.46,-.98),.08,.90),('m85',(-.42,-.50),.2,1.45),('m84',(-.02,-.52),0,1.6),('m74',(.96,-.55),.6,1.45),('m73',(-.86,-.58),0,1.5)]
+if TALL: LAY=[(k,(x*.66,y*1.62+.15),a,s*.86) for k,(x,y),a,s in LAY]
 def kit_():
     N=96; dawn(.70,150,4.6,(-.80,-.42,.55)); slab(0,9,-7,13); frame(6.4); E_=[]
     for i,(k,(x,y),a,s) in enumerate(LAY):
         O,rad,_=S_.build(k); bpy.context.view_layer.update(); h=D.objects.new('E'+k,None); sc.collection.objects.link(h); [setattr(o,'parent',h) for o in O if o.parent is None]; E_.append((h,x,y,a,s,i,rad))
     du=Dust('Dust',88,dustmat('DustM','d9c1a4',.030)); dp=r.random((88,5)); q=np.random.default_rng(3).random((22,4))
-    C=cams([(0,(-2.9,-2.3,.55),(-1.0,.5,.25),30,4,(-1.3,-.1,.1)),(50,(-.9,-3.1,1.35),(-.1,.25,.10),30,8,(0,-.2,.1)),(95,(.0,-2.75,2.75),(.0,.20,.0),31,11,(0,0,.1))],[(0,(-3.2,-4.4,.9),(-1.6,.4,.4),28,4,(-1.7,-.4,.1)),(50,(-.6,-4.6,2.5),(0,.2,.10),30,8,(0,-.2,.1)),(95,(.0,-3.6,5.6),(.0,.28,.0),34,11,(0,0,.1))],off=[(0,0,0),(60,.0,0)],offP=[(0,0,0)])
+    C=cams([(0,(-2.9,-2.3,.55),(-1.0,.5,.25),30,4,(-1.3,-.1,.1)),(50,(-.9,-3.1,1.35),(-.1,.25,.10),30,8,(0,-.2,.1)),(95,(.0,-2.75,2.75),(.0,.20,.0),31,11,(0,0,.1))],[(0,(-2.2,-3.6,.9),(-.9,.6,.3),28,4,(-1.0,.2,.1)),(50,(-.5,-3.9,2.6),(0,.4,.10),30,8,(0,.2,.1)),(95,(.0,-2.5,4.7),(.0,.42,.0),32,11,(0,.3,.1))],off=[(0,0,0),(60,.0,0)],offP=[(0,0,-.06)])
     def upd(f):
         C(f); L=[]
         for h,x,y,a,s,i,rad in E_:
@@ -246,7 +247,7 @@ def relief():
     lo_=float(Zs.min()); K=Kit()
     for edge in(ridge_[0],ridge_[-1][::-1],ridge_[:,0][::-1],ridge_[:,-1]): k=len(edge); V=[tuple(p) for p in edge]+[(p[0],p[1],lo_-.16) for p in edge]; K.add(V,[(i,i+k,i+k+1,i+1) for i in range(k-1)])
     K.make('Skirt',m,smooth=False)
-    box('Tab',-6,6,-5,6,lo_-.40,lo_-.16,skin0('Tb','brushed_concrete',2.2,(.20,.205,.20),.35,1.),.01)
+    box('Tab',-22,22,-8,26,lo_-.40,lo_-.16,skin0('Tb','brushed_concrete',2.2,(.20,.205,.20),.35,1.),.01)
     P_=lambda u,v:(-W/2+u*W,Hh/2-v*Hh); zz=lambda x,y:float(Z[min(ny-1,max(0,int((y+Hh/2)/Hh*(ny-1)))),min(nx-1,max(0,int((x+W/2)/W*(nx-1))))])
     A=P_(.4232,.7209); S={'a':P_(.5129,.4341),'b':P_(.6799,.5843),'c':P_(.8619,.7259)}; T0={'a':20,'b':38,'c':56}
     def line(p,q,b,n=70): u=np.linspace(0,1,n); m_=((p[0]+q[0])/2-(q[1]-p[1])*b,(p[1]+q[1])/2+(q[0]-p[0])*b); x=(1-u)**2*p[0]+2*u*(1-u)*m_[0]+u*u*q[0]; y=(1-u)**2*p[1]+2*u*(1-u)*m_[1]+u*u*q[1]; w=np.maximum(np.array([zz(i,j) for i,j in zip(x,y)]),0); w=np.convolve(np.pad(w,4,mode='edge'),np.ones(9)/9,'valid'); w=np.maximum(w,np.array([zz(i,j) for i,j in zip(x,y)])); return [(i,j,k+.007) for i,j,k in zip(x,y,w)]
