@@ -2,8 +2,8 @@
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from base import *
 N=78; rng=np.random.default_rng(8); GL=Vector((-.8,.6,.16)); heaven('klippad_sunrise_2',160,.80,.85); sun_from((-.80,.10,.40),9.5,'ffdcb0',.7); hz=(tuple(lin('d8c4b2')[:3]),4600,.72); rm=crag('Rock',30,haze=hz)
 def vy(y): return 26*np.sin(np.asarray(y)*.0062)                       # the valley bends gently
-range_('HillsN',8,5600,560,rm,-1500,1500,-260,2900,860,900,(.5,.56),shape=lambda x,y:vss(96,520,np.abs(x-vy(y)))+vss(900,1700,y),z=-1.2)
-ridge('Floor',-190,190,-200,1300,60,200,lambda u,v:0*u-.02,soil('Fl','gravelly_sand',5.,(1.25,1.18,1.10),.03,.45,id2='dry_ground_rocks'))
+range_('HillsN',8,10500,520,rm,-1500,1500,-260,2900,860,900,(.5,.56),shape=lambda x,y:vss(96,520,np.abs(x-vy(y)))+vss(900,1700,y),z=-1.2)
+ridge('Floor',-1500,1500,-260,2900,200,200,lambda u,v:0*u-.02,soil('Fl','gravelly_sand',5.,(1.25,1.18,1.10),.03,.45,id2='dry_ground_rocks'))
 # --- housing block: white render, deep window bays, stair cores, roof plant
 def bldg(nm,L,W,F):
     H=3.4; V=[];FA=[];M=[]
@@ -16,7 +16,7 @@ def bldg(nm,L,W,F):
     for s in(-1,1): b(s*L*.28-2.6,s*L*.28+2.6,-W/2-.35,W/2+.35,0,F*H+3.6,0); b(s*L*.28-.7,s*L*.28+.7,-W/2-.40,W/2+.40,2,F*H+2.6,1)
     for i in range(7): x=-L*.42+i*L*.14; b(x-1.1,x+1.1,-1.2,1.2,F*H+.6,F*H+2.1,2)
     me=D.meshes.new(nm); me.from_pydata(V,[],FA); me.materials.append(None); me.materials.append(None); me.materials.append(None); me.polygons.foreach_set('material_index',M); me['k']=1; return me
-wh=paintw('White','white_rough_plaster',4.5,(1.25,1.18,1.08),.02,grime=.5)
+wh=paintw('White','painted_plaster_wall',5.2,(1.62,1.62,1.52),.012,grime=.22)
 g=G('Glas'); P=g.n('NewGeometry').outputs['Position']; x,y,z=g.xyz(P); fr=g.mx(g.at(g.ma('FRACT',g.mul(g.add(x,y),.55)),.5,.05),g.at(g.ma('FRACT',g.mul(z,1/3.4)),.55,.02)); g.bsdf(g.mix(fr,(.022,.034,.042),(.45,.44,.42)),0.,g.add(.08,g.mul(fr,.4)),g.bump(g.noise(.7,2,.5,v=P),.01,.2)); gl=g.m; ac=mat('AC','a9a9a4',.6,.3)
 KB=[bldg('B0',62,17,7),bldg('B1',46,17,8),bldg('B2',74,17,6)]
 for me in KB: me.materials[0]=wh; me.materials[1]=gl; me.materials[2]=ac

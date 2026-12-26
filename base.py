@@ -197,9 +197,9 @@ def tmap(g,vec,s,loc=(0,0,0),rot=0.): return g.n('Mapping',{0:vec,'Location':loc
 def hs(g,c,sat=1.,val=1.): return g.n('HueSaturation',{'Saturation':sat,'Value':val,'Color':c}).outputs[0]
 def gain(g,c,k): return g.mix(1.,c,tuple(k) if isinstance(k,(tuple,list)) else (k,k,k),'MULTIPLY')
 def vadd(g,a,b): return g.n('VectorMath',{0:a,1:b},operation='ADD').outputs[0]
-def concrete(name,kind='cement',true=False,wet=0,mark=False,amt=1.,mk=1.,vary=1.):
+def concrete(name,kind='cement',true=False,wet=0,mark=False,amt=1.,mk=1.,vary=1.,fix=None):
     """Pressed block: a photographed sandy concrete, real pits and grit, worn edges. kind: cement | volcanic. mark: sprayed teal band."""
-    g=G(name); V=kind=='volcanic'; rnd=g.n('ObjectInfo').outputs['Random']; P=g.P; Q=vadd(g,P,g.vec(g.mul(rnd,3.17),g.mul(rnd,7.31),g.mul(rnd,5.93)))
+    g=G(name); V=kind=='volcanic'; rnd=g.n('ObjectInfo').outputs['Random'] if fix is None else g.add(fix,0.); P=g.P; Q=vadd(g,P,g.vec(g.mul(rnd,3.17),g.mul(rnd,7.31),g.mul(rnd,5.93)))
     a=tmap(g,Q,1/.58); b=tmap(g,Q,1/.93,(.31,.17,.4),.6); f=g.rng(g.noise(4.5,4,.6,v=Q),.40,.60)
     ca=tx(g,'gravel_concrete','Diffuse',a); cb=tx(g,'granular_concrete','Diffuse',b); bw=lambda q,k:g.mul(g.n('RGBToBW',{0:q}).outputs[0],k); ha,hb=bw(ca,2.05),bw(cb,3.6)      # the grains themselves are the relief: the height scans are 8-bit and would draw contour lines
     cA=gain(g,hs(g,ca,.38),K_GC); cB=gain(g,hs(g,cb,.45),K_RC); c=g.mix(f,cA,cB); h=g.add(g.mul(ha,g.sub(1.,f)),g.mul(hb,f))
@@ -296,7 +296,7 @@ def boulders(nm,P,size,seed=0,which='namaqualand_boulders_01'):
     for i,p in enumerate(P):
         me,_=src[r.integers(len(src))]; k=size*(.35+1.3*r.random()**2.4); o=D.objects.new(nm,me); sc.collection.objects.link(o); o.location=(p[0],p[1],p[2]+k*.16); o.rotation_euler=(r.uniform(-.3,.3),r.uniform(-.3,.3),r.uniform(0,6.28)); o.scale=(k,k*r.uniform(.8,1.1),k*r.uniform(.75,1.)); out.append(o)
     return out
-def paintw(name,id='white_rough_plaster',m=1.,tint=(1,1,1),bump=.004,rough=1.,sat=.6,coord='World',grime=0.):
+def paintw(name,id='painted_plaster_wall',m=1.,tint=(1,1,1),bump=.004,rough=1.,sat=.6,coord='World',grime=0.):
     """Rendered or painted wall from a scan; grime runs down from edges."""
     g=G(name); P=g.n('NewGeometry').outputs['Position'] if coord=='World' else g.P; v=tmap(g,P,1/m); w=tmap(g,P,1/(m*1.7),(.3,.1,.6)); f=g.rng(g.noise(.8/m,4,.6,v=P),.42,.58); c=g.mix(f,tx(g,id,'Diffuse',v),tx(g,id,'Diffuse',w)); h=g.xyz(g.mix(f,tx(g,id,'Displacement',v),tx(g,id,'Displacement',w)))[0]; r=g.xyz(tx(g,id,'Rough',v))[0]; c=gain(g,hs(g,c,sat),tint); c=hs(g,c,1.,g.rng(g.noise(.35,6,.62,v=P),.3,.7,.86,1.10,False))
     if grime: c=g.mix(g.mul(g.rng(g.noise(1.3,5,.7,v=P,st=(1,1,.10)),.52,.78),grime),c,tuple(.42*x*y for x,y in zip(tint,(.62,.52,.42))))

@@ -21,7 +21,7 @@ def lights(k=1.):
 HR=int(os.environ.get('HR','0'))
 CA=dict(L=[(0,(.55,-.62,.30),(0,0,.12),50,2.8,(0,-.05,.12)),(24,(.02,-1.05,.24),(0,0,.12),44,3.2,(0,-.05,.12)),(47,(-.42,-1.22,.22),(0,0,.125),42,4,(0,-.05,.12))],P=[(0,(.55,-.80,.34),(0,0,.12),46,2.8,(0,-.05,.12)),(24,(.02,-1.6,.30),(0,0,.12),44,3.2,(0,-.05,.12)),(47,(-.50,-1.72,.30),(0,0,.14),42,4,(0,-.05,.12))])
 def press():
-    N=48; lights(); ram=rig(); sol=concrete('Sol','cement',True); b=inst(block_mesh('solid',FI),sol,(0,0,.10),(0,0,.0)); C=cams(CA['L'],CA['P'],off=[(0,0,0),(28,.13,0)],offP=[(0,0,0),(28,0,-.12)])
+    N=48; lights(); ram=rig(); sol=concrete('Sol','cement',True,fix=.63); b=inst(block_mesh('solid',FI),sol,(0,0,.10),(0,0,.0)); C=cams(CA['L'],CA['P'],off=[(0,0,0),(28,.13,0)],offP=[(0,0,0),(28,0,-.12)])
     def upd(f): C(f); ram.location.z=lerp(.20,.012,ss(4,44,f))
     go(N,upd,{'press':(47,{'block':(.0,-.05,.17),'plate':(-.18,-.15,.0)})})
 def cells(n,seed):
@@ -39,7 +39,7 @@ def cells(n,seed):
         me=D.meshes.new(f'Cell{i}'); bm.to_mesh(me); bm.free(); me.shade_smooth(); me.set_sharp_from_angle(angle=.5); out.append((me,np.array(c)))
     return out
 def crush():
-    N=64; lights(); ram=rig(); sol=concrete('Sol','cement',True); b=inst(block_mesh('solid',FI),sol,(0,0,.10)); cm=concrete('Chip','cement'); Q=[(inst(me,cm,(0,0,.10),name='Cell'),c) for me,c in cells(70,5)]; rs=rng.normal(0,1,(len(Q),6)); BR=46; OUT=[abs(c[0])*(1+1.1*.42*.6)>.185 for _,c in Q]
+    N=64; lights(); ram=rig(); sol=concrete('Sol','cement',True,fix=.63); b=inst(block_mesh('solid',FI),sol,(0,0,.10)); cm=concrete('Chip','cement',fix=.63); Q=[(inst(me,cm,(0,0,.10),name='Cell'),c) for me,c in cells(70,5)]; rs=rng.normal(0,1,(len(Q),6)); BR=46; OUT=[abs(c[0])*(1+1.1*.42*.6)>.185 for _,c in Q]
     n=2600; S=[stone_mesh(60+i,2,.35,8) for i in range(5)]; ch=Swarm('Chips',S,stone_mat('Grain',(.15,.148,.143),(.40,.38,.35),0,.85,0.),n,1); cp=rng.random((n,7)); sd=np.where(cp[:,0]<.5,-1,1); du=Dust('Dust',90,dustmat('DustM','e6dccb',.24)); dp=rng.random((90,6)); ds=np.where(dp[:,0]<.5,-1,1)
     L=CA['L'][-1]; P=CA['P'][-1]; C=cams([(0,*L[1:]),(BR,(-.38,-1.13,.205),(0,0,.12),42,4,(0,-.05,.12)),(63,(-.36,-1.10,.20),(0,0,.12),42,4,(0,-.05,.12))],[(0,*P[1:]),(63,(-.46,-1.62,.28),(0,0,.14),42,4,(0,-.05,.12))],off=[(0,.13,0)],offP=[(0,0,-.12)])
     def upd(f):
@@ -68,7 +68,7 @@ def fire():
             x=i*.41+(r%2)*.205
             if abs(x)<2.46: (P1 if x<0.05 else P2).append((x,0,.10+r*.21))
     for nm,P,m,lk in(('W1',P1,cem,'3'),('W2',P2,vol,'b')): q=np.array(P); w=Swarm(nm,[low[lk]],m,len(q),1); R=rng.normal(0,.006,(len(q),3)); R[:,2]+=np.pi*(rng.random(len(q))<.5); w.set(q,R,np.ones(len(q)))
-    box('Mid',-2.47,2.47,-.0915,.0915,0,1.885,mor); fr=concrete('Frame','cement',amt=.7,vary=0); [box(f'Colm{s}',min(s*2.44,s*2.80),max(s*2.44,s*2.80),-.17,.17,0,2.0,fr,.008) for s in(-1,1)]; box('Beam',-3.52,3.52,-.17,.17,1.884,2.12,fr,.008); rw=paintw('RoomW','white_rough_plaster',1.6,(1.0,.93,.84),.002); [box(f'Fil{s}',min(s*2.79,s*3.52),max(s*2.79,s*3.52),-.12,.12,0,1.9,rw) for s in(-1,1)]; [box(f'RoomS{s}',min(s*3.5,s*3.7),max(s*3.5,s*3.7),-9,.17,0,2.7,rw) for s in(-1,1)]; [box(f'Sk{s}',min(s*3.485,s*3.5),max(s*3.485,s*3.5),-9,-.12,0,.09,mat('SkM','3a2b20',.4),.003) for s in(-1,1)]
+    box('Mid',-2.47,2.47,-.0915,.0915,0,1.885,mor); fr=concrete('Frame','cement',amt=.7,vary=0); [box(f'Colm{s}',min(s*2.44,s*2.80),max(s*2.44,s*2.80),-.17,.17,0,2.0,fr,.008) for s in(-1,1)]; box('Beam',-3.52,3.52,-.17,.17,1.884,2.12,fr,.008); rw=paintw('RoomW','painted_plaster_wall',2.1,(1.18,1.14,1.05),.002); [box(f'Fil{s}',min(s*2.79,s*3.52),max(s*2.79,s*3.52),-.12,.12,0,1.9,rw) for s in(-1,1)]; [box(f'RoomS{s}',min(s*3.5,s*3.7),max(s*3.5,s*3.7),-9,.17,0,2.7,rw) for s in(-1,1)]; [box(f'Sk{s}',min(s*3.485,s*3.5),max(s*3.485,s*3.5),-9,-.12,0,.09,mat('SkM','3a2b20',.4),.003) for s in(-1,1)]
     floor('FlF',-7,7,.17,9,soil('Hot','brushed_concrete',2.2,(.16,.13,.115),.01,.6),0.); floor('Pq',-7,7,-9,-.17,kit.pbr('Parq','herringbone_parquet',1/1.5,coord='World',rough=.75,val=.75,sat=.8),0.); bw=soil('Burnt','brushed_concrete',2.,(.30,.22,.18),.02,.6); bw=concrete('Burnt2','volcanic'); box('BackF',-5,5,3.9,4.1,0,4.2,bw); [box(f'SideF{s}',s*3.6-.1,s*3.6+.1,.17,4.,0,4.2,bw) for s in(-1,1)]
     try:
         place('modern_arm_chair_01',(-1.15,-.80,0),25); place('side_table_01',(-.35,-.55,0),0); place('potted_plant_01',(1.45,-.55,0),20,1.); lathe('LmpB',[(.0,0),(.075,.0),(.082,.02),(.045,.06),(.035,.14),(.05,.20),(.02,.25),(.012,.30)],(-.35,-.55,.555),mat('LampB','7a5a3a',.35),64); lathe('LmpS',[(.15,.27),(.105,.50)],(-.35,-.55,.555),fabric('Shade','f0dcb8',700,.75),72)

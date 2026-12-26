@@ -62,7 +62,7 @@ def mould():
     go(N,upd,{'mould':(48,{'core':(PIT,-.115,.285),'mix':(-PIT,-.2,.10),'shoe':(0,-.197,.235)})})
 def birth():
     N=58; grad('0f1719','2a2a26','070707',.5); hall(1.); head=D.objects.new('HeadE',None); sc.collection.objects.link(head); machine(head); mk=D.objects.new('MouldE',None); sc.collection.objects.link(mk)
-    cem=concrete('Cem','cement',True,wet=.35); our=concrete('Our','cement',True,wet=.25,mark=True); bl=[inst(block_mesh('3',FI),our if i==1 else cem,(PIT*(i-1),0,.10),(0,0,math.pi/2),name=f'M{i}') for i in range(3)]
+    cem=concrete('Cem','cement',True,wet=.35); our=concrete('Our','cement',True,wet=.25,mark=True,fix=.42); bl=[inst(block_mesh('3',FI),our if i==1 else cem,(PIT*(i-1),0,.10),(0,0,math.pi/2),name=f'M{i}') for i in range(3)]
     box('Pal',-.48,.48,-.30,.30,-.022,0,WD,.003)
     P=[box(f'Web{i}',PIT*(i-1.5)-.0215,PIT*(i-1.5)+.0215,-.205,.212,-.02,.30,ST,.002) for i in range(4)]+[box('BackPl',-.40,.40,.203,.235,-.02,.30,ST,.002),box('FrontPl',-.40,.40,-.235,-.203,-.02,.30,PA,.002)]+[box(f'Ear{s}',s*.42-.03,s*.42+.03,-.25,.27,.05,.26,PA,.004) for s in(-1,1)]+[cyl(f'BP{i}',(-.36+.12*i,-.24,.26),.011,.02,'Y',CH,6) for i in range(7)]
     for o in P: o.parent=mk

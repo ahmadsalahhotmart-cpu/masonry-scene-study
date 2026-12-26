@@ -25,8 +25,8 @@ def raw():
     go(N,upd,{'raw':(55,{'volcanic':(-.98,.1,.80),'grey':(.72,.1,.78)})})
 def mix():
     N=104; rng=np.random.default_rng(8); grad('0b0f12','11161a','050505',.10); R=.78
-    st=G('Steel'); P=st.P; n=st.noise(6,7,.7); sc_=st.noise(3,6,.7,st=(1,14,1)); cake=st.rng(st.noise(9,8,.72,dist=.5),.50,.60); c=st.mix(st.rng(n,.3,.7),(.22,.21,.20),(.46,.44,.41)); c=st.mix(st.mul(cake,.92),c,(.36,.345,.32)); st.bsdf(c,st.sub(.95,st.mul(cake,.95)),st.add(.26,st.add(st.mul(cake,.55),st.mul(sc_,.15))),st.bump(st.add(st.mul(cake,.006),st.mul(sc_,.0012)),1.,.9))
-    drum=D.objects.new('Drum',None); sc.collection.objects.link(drum); th=np.linspace(0,2*np.pi,97)[:-1]; ys=[(-.98,.0),(-.95,.40),(-.9,.62),(-.55,R),(.75,R),(1.25,.40),(1.34,.40),(1.34,.44)]; V=[(r*math.cos(a),y,r*math.sin(a)) for y,r in ys for a in th]; F=[(j*96+i,(j+1)*96+i,(j+1)*96+(i+1)%96,j*96+(i+1)%96) for j in range(len(ys)-1) for i in range(96)]; o=mesh('Shell',V,F,st.m); o.data.set_sharp_from_angle(angle=.35); o.parent=drum
+    sc.render.motion_blur_shutter=.15; sm=steel('Steel',(.20,.195,.185),(.44,.42,.39),.34,.34); bm_=steel('BladeM',(.30,.29,.28),(.60,.58,.55),.26,.10)
+    drum=D.objects.new('Drum',None); sc.collection.objects.link(drum); th=np.linspace(0,2*np.pi,97)[:-1]; ys=[(-.98,.0),(-.95,.40),(-.9,.62),(-.55,R),(.75,R),(1.25,.40),(1.34,.40),(1.34,.44)]; V=[(r*math.cos(a),y,r*math.sin(a)) for y,r in ys for a in th]; F=[(j*96+i,(j+1)*96+i,(j+1)*96+(i+1)%96,j*96+(i+1)%96) for j in range(len(ys)-1) for i in range(96)]; o=mesh('Shell',V,F,sm); o.data.set_sharp_from_angle(angle=.35); o.parent=drum
     for k in range(6):      # helical blades
         a0=k*math.pi/3; V=[];m=26
         for i in range(m):
@@ -34,7 +34,7 @@ def mix():
             for r_ in(ro,ri): V+=[(r_*math.cos(a)-.006*math.sin(a),y,r_*math.sin(a)+.006*math.cos(a)),(r_*math.cos(a)+.006*math.sin(a),y,r_*math.sin(a)-.006*math.cos(a))]
         F=[]; 
         for i in range(m-1): b=4*i; F+=[(b,b+4,b+6,b+2),(b+1,b+3,b+7,b+5),(b+2,b+6,b+7,b+3)]
-        q=mesh(f'Blade{k}',V,F,st.m); q.parent=drum
+        q=mesh(f'Blade{k}',V,F,bm_); q.parent=drum
     WET=0.
     def wetmat(nm,a,b,pores=0):
         m=stone_mat(nm,a,b,pores,.85,.0); nt=m.node_tree; p=bsdf(m); v=nt.nodes.new('ShaderNodeValue'); v.name='WET'; mx=nt.nodes.new('ShaderNodeMix'); mx.data_type='RGBA'; l=p.inputs['Base Color'].links[0]; nt.links.new(l.from_socket,mx.inputs[6]); mx.inputs[7].default_value=(.085,.080,.074,1); mu=nt.nodes.new('ShaderNodeMath'); mu.operation='MULTIPLY'; mu.inputs[1].default_value=.86; nt.links.new(v.outputs[0],mu.inputs[0]); nt.links.new(mu.outputs[0],mx.inputs[0]); nt.links.new(mx.outputs[2],p.inputs['Base Color']); s=nt.nodes.new('ShaderNodeMath'); s.operation='MULTIPLY_ADD'; s.inputs[1].default_value=-.50; s.inputs[2].default_value=.88; nt.links.new(v.outputs[0],s.inputs[0]); nt.links.new(s.outputs[0],p.inputs['Roughness']); return m
@@ -42,9 +42,9 @@ def mix():
     n=6000 if LQ else 26000; ph=rng.random(n); lay=rng.random(n)**.7; yy=rng.uniform(-.75,.85,n); sp=.8+.4*rng.random(n); sz=.0125*(.5+1.3*rng.random(n)**2)*(1.5 if LQ else 1); jit=rng.normal(0,1,(n,3)); R0=rng.uniform(0,6.28,(n,3)); w=Swarm('Mass',S,mats,n,2)
     paste=ridge('Bed',-1,1,0,1,90,60,lambda u,v:u*0,mats[0]); bu,bv=np.meshgrid(np.linspace(0,1,90),np.linspace(-.8,.9,60))
     wt=Swarm('Water',[stone_mesh(77,2,.05,0)],mat('Wat','dfeff5',.02,0,Transmission_Weight=1.,IOR=1.33),1500,1); wp=rng.random((1500,4))
-    area('Mouth',(0,1.6,.1),(0,0,0),70,'ffe0b8',.5); area('Lamp',(-.35,-.75,.45),(.2,.3,-.4),34,'cfe6ff',.18); area('Key',(.35,1.1,.30),(.1,-.1,-.4),40,'ffd7a2',.2)
+    area('Mouth',(0,1.6,.1),(0,0,0),40,'fff1de',.5); area('Lamp',(-.35,-.75,.45),(.2,.3,-.4),34,'cfe6ff',.18); area('Key',(.35,1.1,.30),(.1,-.1,-.4),30,'ffe4c2',.2)
     du=Dust('Dust',60,dustmat('DustM','e9ddca',.22)); dp=rng.random((60,5))
-    C=cams([(0,(0,1.30,.05),(0,0,-.05),24,2.8,(0,.3,-.2)),(26,(-.12,.95,.16),(.08,-.1,-.16),20,3.5,(.1,.1,-.3)),(53,(-.16,.80,.22),(.10,-.35,-.20),19,5.6,(.1,-.05,-.3))],[(0,(0,1.30,.05),(0,0,-.05),17,2.8,(0,.3,-.2)),(53,(-.10,.80,.22),(.08,-.3,-.18),16,4,(.1,0,-.3))],off=[(0,0,0),(30,.08,0)],offP=[(0,0,0),(30,0,-.06)])
+    C=cams([(0,(0,1.30,.05),(0,0,-.05),24,2.8,(0,.3,-.2)),(26,(-.12,.95,.16),(.08,-.1,-.16),20,8,(.1,.1,-.3)),(53,(-.16,.86,.24),(.10,-.35,-.17),18,11,(.1,.10,-.3))],[(0,(0,1.30,.05),(0,0,-.05),17,2.8,(0,.3,-.2)),(53,(-.10,.86,.24),(.08,-.3,-.16),16,10,(.1,.10,-.3))],off=[(0,0,0),(30,.08,0)],offP=[(0,0,0),(30,0,-.06)])
     def upd(f):
         t=f/25; C(f); drum.rotation_euler=(0,-f*math.pi/40*2/3,0); wet=float(ss(12,46,f)); [setattr(m.node_tree.nodes['WET'].outputs[0],'default_value',wet) for m in mats]
         u=np.mod(ph+t*.42*sp,1); a0,a1=math.radians(-128),math.radians(18); up=np.clip(u/.56,0,1); r=R-.03-.34*lay*np.sin(np.pi*np.clip(up*.86+.10,0,1))**.6; A=a0+(a1-a0)*up**.92; X=r*np.cos(A); Z=r*np.sin(A)

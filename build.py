@@ -19,7 +19,7 @@ def rewind():
         v=ss(66,150,f)*(1-.55*ss(156,169,f)); aa=np.mod(pp[:,0]+t*.12,1); R=(1.2+7.5*pp[:,1])*(1-.45*ss(110,169,f)); th=pp[:,2]*6.28+t*.9; du.set(np.stack([R*np.cos(th),R*np.sin(th),.4+4.5*aa*pp[:,3]*(1-.6*ss(120,169,f))],1),(1.1+2.6*pp[:,4])*v)
     go(N,upd)
 def site(): 
-    heaven('klippad_sunrise_2',150,.62,.75); S=sun_from((-.93,-.20,.34),6.5,'ffcf98',.7); hz=(tuple(lin('c9a88c')[:3]),3800,.55); rm=crag('Rock',26,haze=hz)
+    heaven('klippad_sunrise_2',150,.62,.75); S=sun_from((-.74,-.58,.44),5.6,'ffd3a2',.7); hz=(tuple(lin('c9a88c')[:3]),3800,.55); rm=crag('Rock',26,haze=hz)
     h0=lambda x,y:vss(60,330,np.hypot(x,y))*(rugged(x,y,8,.006)*85)-16; ridge('Near',-440,440,20,440,300,200,lambda u,v:h0(u,v)-.2,rm); range_('Hills',8,5200,360,rm,-1300,1300,330,2100,700,600,(.5,.55),shape=lambda x,y:vss(330,800,np.hypot(x,y)),z=-6); Y.daytown(2600,4,48,420,h0,lambda x,y:y<30)
     fr=paintw('Fr','brushed_concrete',1.6,(1.85,1.95,2.2),.006); box('Slab',-4.2,4.2,-6,3.4,-.25,0,soil('SlabM','brushed_concrete',2.4,(1.5,1.55,1.75),.012,.6),.01); [box(f'Col{i}',x-.2,x+.2,-.2,.2,0,3.2,fr,.008) for i,x in enumerate((-2.15,2.15))]; box('Beam',-4.2,4.2,-.2,.2,2.95,3.3,fr,.01); [box(f'ColB{i}',x-.2,x+.2,3.0,3.4,0,3.2,fr,.008) for i,x in enumerate((-4,4))]
     r=np.random.default_rng(4); rb=mat('Rebar','4a382e',.6,.8); [cyl('Rb',(x+dx,dy,3.75),.009,1.0,'Z',rb,8) for x in(-2.15,2.15) for dx in(-.13,0,.13) for dy in(-.13,.13)]
@@ -55,7 +55,7 @@ def mortar(P,hole,ROW,m):
 def wall():
     N=60; site(); FI=.0040 if LQ else .0024; P,hole,ROW=wallset(FI); me=block_mesh('3',FI); cem=concrete('Cem','cement',True); n=len(P); sw=Swarm('W',[me],cem,n,1); r=np.random.default_rng(5); rn=r.normal(0,1,(n,6)); mm=mat('Mortar','8b867c',.95); mo=mortar(P,hole,ROW,mm); order=(P[:,2]-.1)/1.3*.75+.25*(P[:,0]+1.8)/3.6
     g=G('MortM'); nn=g.noise(60,6,.7); z=g.xyz()[2]; lv=g.t.nodes.new('ShaderNodeValue'); lv.name='LV'; x_=g.xyz()[0]; b=g.bsdf(g.mix(nn,(.20,.19,.175),(.36,.345,.32)),0.,.95,g.bump(nn,.004)); tr=g.n('BsdfTransparent'); e=g.add(g.mul(g.sub(z,.1),.577),g.mul(g.add(x_,1.8),.0694)); mx=g.n('MixShader',{0:g.ma('GREATER_THAN',e,lv.outputs[0])}); g.L(b.outputs[0],mx.inputs[1]); g.L(tr.outputs[0],mx.inputs[2]); g.L(mx.outputs[0],g.out.inputs[0]); mo.data.materials.clear(); mo.data.materials.append(g.m)
-    our=inst(me,concrete('Our','cement',True,mark=True),hole,name='Ours'); hx,_,hz_=hole
+    our=inst(me,concrete('Our','cement',True,mark=True,fix=.42),hole,name='Ours'); hx,_,hz_=hole
     C=cams([(0,(-1.9,-1.05,.35),(-.6,0,.30),30,3.2,(-1.2,0,.25)),(28,(-1.35,-1.75,.85),(0,0,.72),30,4),(59,(-.55,-1.95,1.42),(hx,0,hz_+.02),36,1.6,(hx,-.1,hz_+.1))],[(0,(-1.7,-1.25,.35),(-.6,0,.32),28,3.2,(-1.2,0,.25)),(28,(-1.1,-2.4,.95),(0,0,.80),30,4),(59,(-.40,-2.6,1.55),(hx,0,hz_+.06),36,1.6,(hx,-.1,hz_+.1))],off=[(0,.04,0),(40,.12,0)],offP=[(0,0,-.05),(40,0,-.12)])
     def upd(f):
         C(f); u=lerp(-.22,1.02,ss(-6,50,f)); lv.outputs[0].default_value=u+.02; q=1-np.clip((u-order)/.20,0,1); e=q**2.2; d=e*(1+0*rn[:,0]); sw.set(P+np.stack([d*(.5*rn[:,1]-.3),-d*(.9+.5*np.abs(rn[:,2])),d*(1.5+.6*rn[:,3])],1),np.stack([d*rn[:,3]*1.1,d*rn[:,4]*1.1,np.pi*(rn[:,5]>0)+d*rn[:,5]*1.2],1),(1.*(q<.999)))
@@ -63,7 +63,7 @@ def wall():
     go(N,upd,{'wall':(59,{'slot':(hx,-.11,hz_),'ours':(hx-.05,-.2,hz_+.36)})})
 def lay():
     N=44; site(); FI=.0040 if LQ else .0024; P,hole,ROW=wallset(FI); me=block_mesh('3',FI); cem=concrete('Cem','cement',True); n=len(P); sw=Swarm('W',[me],cem,n,1); r=np.random.default_rng(5); rn=r.normal(0,1,(n,6)); sw.set(P,np.stack([0*rn[:,0],0*rn[:,0],np.pi*(rn[:,5]>0)],1),np.ones(n)); g=G('MortM'); nn=g.noise(60,6,.7); g.bsdf(g.mix(nn,(.20,.19,.175),(.36,.345,.32)),0.,.95,g.bump(nn,.004)); mortar(P,hole,ROW,g.m)
-    hx,_,hz_=hole; our=inst(me,concrete('Our','cement',True,mark=True),hole,name='Ours'); sq=mortar(np.array([hole]),hole,ROW,g.m); sd=[box(f'J{s}',hx+s*.205-.005,hx+s*.205+.005,-.099,.099,hz_-.09,hz_+.09,g.m) for s in(-1,1)]
+    hx,_,hz_=hole; our=inst(me,concrete('Our','cement',True,mark=True,fix=.42),hole,name='Ours'); sq=mortar(np.array([hole]),hole,ROW,g.m); sd=[box(f'J{s}',hx+s*.205-.005,hx+s*.205+.005,-.099,.099,hz_-.09,hz_+.09,g.m) for s in(-1,1)]
     k=700; cp=r.random((k,6)); cr=Swarm('Crumb',[stone_mesh(60+i,2,.3,8) for i in range(3)],stone_mat('CrM',(.20,.19,.175),(.40,.38,.35),0,.9,0.),k,1); du=Dust('Dust',70,dustmat('DustM','cfc6b8',.045)); dp=r.random((70,5))
     a=(-.55,-1.95,1.42); ap=(-.40,-2.6,1.55); C=cams([(0,a,(hx,0,hz_+.02),36,1.6,(hx,-.1,hz_+.1)),(43,(-.62,-1.62,1.36),(hx,0,hz_),38,1.6,(hx,-.1,hz_))],[(0,ap,(hx,0,hz_+.06),36,1.6,(hx,-.1,hz_+.1)),(43,(-.42,-2.2,1.48),(hx,0,hz_+.04),38,1.6,(hx,-.1,hz_))],off=[(0,.12,0)],offP=[(0,0,-.12)])
     def upd(f):

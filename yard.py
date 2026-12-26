@@ -24,7 +24,7 @@ P=np.array(P); K=np.array(K); n0=np.argmin(np.hypot(P[:,0],P[:,1])); C0=P[n0].co
 R=np.zeros((len(P),3)); R[:,2]=rng.integers(0,4,len(P))*math.pi/2+rng.normal(0,.02,len(P))
 for nm,ms,mt,k in(('SC',ST,cem,~K),('SV',SV,vol,K)): w=Swarm(nm,ms,mt,int(k.sum()),4); w.set(P[k],R[k],np.ones(k.sum()))
 pal=box('PalSrc',-.62,.62,-.62,.62,-.13,-.012,deck('PalW',.9,'c4b6a4',1.,.7,.5)); pm=pal.data; D.objects.remove(pal); w=Swarm('Pal',[pm],pm.materials[0],len(P)+1,1); w.set(np.vstack([P,C0]),np.zeros((len(P)+1,3)),np.ones(len(P)+1))
-inst(ST[0],cem,tuple(C0),(0,0,0),name='Home'); FI=.0034 if LQ else .0022; our=inst(block_mesh('3',FI),concrete('Our','cement',True,mark=True),(C0[0]-.02,C0[1]-.40,C0[2]+1.303),(0,0,.09),name='Ours')
+inst(ST[0],cem,tuple(C0),(0,0,0),name='Home'); FI=.0034 if LQ else .0022; our=inst(block_mesh('3',FI),concrete('Our','cement',True,mark=True,fix=.42),(C0[0]-.02,C0[1]-.40,C0[2]+1.303),(0,0,.09),name='Ours')
 near=[inst(block_mesh('3',FI),concrete(f'N{i}','cement',True),(C0[0]+x,C0[1]+y,C0[2]+1.302),(0,0,a),name=f'Nr{i}') for i,(x,y,a) in enumerate(((.40,-.405,-.04),(-.42,-.19,1.60),(.02,-.19,.02)))]
 ridge('Gr',-420,420,-60,700,120,120,lambda u,v:.0*u-.002+.30*noise2(u*.05,v*.05,2)*vss(60,120,np.hypot(u,v*.4)),soil('Gd','dry_ground_rocks',2.6,(.80,.72,.65),.04,.6)); boulders('Bo',[(x,y,0) for x,y in np.random.default_rng(4).uniform((-190,118),(190,330),(90,2))],3.4,2)
 lm=emit('LampM','ffd9a0',30); LP=[]
