@@ -15,9 +15,10 @@ elif K=='damok':    # solid tongue-and-groove block, stands on its bed
     pts=[(-.05,-.2),(-.018,-.2),(-.010,-.2+g_),(.010,-.2+g_),(.018,-.2),(.05,-.2),(.05,.2),(.018,.2),(.010,.2+g_),(-.010,.2+g_),(-.018,.2),(-.05,.2)]; o=prism('Dm',pts,.2,None,.0025); o.rotation_euler=(0,math.pi/2,0); o.location=(0,0,.1); bpy.context.view_layer.update(); o.data.transform(o.matrix_world); o.matrix_world=Matrix(); m=o.modifiers.new('r','REMESH'); m.mode='VOXEL'; m.voxel_size=FI; s=o.modifiers.new('s','SMOOTH'); s.factor=.5; s.iterations=2; o.data.materials.append(vol()); own(o)
 elif K=='curb': own(prism('Curb',[(-.075,0),(.075,0),(.075,.30),(-.02,.30),(-.075,.235)],.50,smooth('CurbM',(.30,.295,.285),(.46,.45,.435)),.007)); rad=.42; hgt=.15
 elif K=='stop':
-    m=smooth('StopM',(.33,.325,.31),(.50,.49,.47)); o=prism('Stop',[(-.085,0),(.085,0),(.055,.115),(-.055,.115)],1.15,m,.012); own(o); y=mat('Yel','e2a417',.6); rad=.82; hgt=.06
-    for x in(-.40,0,.40): own(prism('Band',[(-.0862,.001),(.0862,.001),(.0562,.1162),(-.0562,.1162)],.13,y,.0118)).location.x=x
-    for x in(-.52,.52): own(cyl('Pin',(x,0,.112),.016,.012,'Z',mat('PinM','2a2a2a',.6,.6),24))
+    m=smooth('StopM',(.31,.31,.30),(.47,.465,.45)); rad=.78; hgt=.06
+    for i,y in enumerate((-.13,.13)):
+        o=prism(f'Stop{i}',[(-.10,0),(.10,0),(.10,.065),(.055,.125),(-.055,.125),(-.10,.065)],1.10,m,.007); own(o).location=(.10*i-.05,y,0)
+        for x in(-.36,.36): own(cyl('Hole',(x+.10*i-.05,y,.1243),.013,.002,'Z',mat('HoleM','121212',.95),24))
 elif K=='lintel':
     m=smooth('LinM',(.34,.33,.315),(.52,.505,.48)); st=mat('Steel','7a6a5d',.5,.8); rad=.72; hgt=.13
     for i,(x,y,z) in enumerate(((0,-.105,0),(0,.105,0),(.05,0,.142))): own(prism(f'L{i}',[(-.095,0),(.095,0),(.095,.135),(-.095,.135)],1.05,m,.006)).location=(x,y,z); [own(cyl('Rb',(x+s*.53,y+dy,z+.04),.006,.05,'X',st,12)) for s in(-1,1) for dy in(-.055,0,.055)]
@@ -32,7 +33,7 @@ elif K=='mesh':
         z=.004+s*.013; [own(cyl('Wx',(0,-.4+.16*i,z),.0032,.86,'X',m,8)) for i in range(6)]; [own(cyl('Wy',(-.4+.16*i,0,z+.006),.0032,.86,'Y',m,8)) for i in range(6)]
 fl=plane('Catch',(0,0,0),14,14,mat('CatchM','cfc9be',.9),'Z'); fl.is_shadow_catcher=True; s=rad/.30
 area('Key',(-1.0*s,-1.1*s,1.5*s),(0,0,hgt),62*s*s,'fff2df',.7*s); area('Rim',(1.3*s,.9*s,.9*s),(0,0,hgt),36*s*s,'dff3f0',.5*s); area('Soft',(.7*s,-1.7*s,.8*s),(0,0,hgt),16*s*s,'ffffff',1.6*s)
-el=math.radians(33); d=2.55*s; C=cams([(0,(0,-d*math.cos(el),hgt+d*math.sin(el)),(0,0,hgt*.92),100,14)],off=[(0,0,0)],offP=[(0,0,0)]); C(0); bpy.context.view_layer.update()
+el=math.radians(33); d=2.55*s; C=cams([(0,(0,-d*math.cos(el),hgt+d*math.sin(el)),(0,0,hgt*.92),132,14)],off=[(0,0,0)],offP=[(0,0,0)]); C(0); bpy.context.view_layer.update()
 d_=frames_dir('t_'+K); a=sys.argv; S=range(0,N) if '--still' not in a else [int(q) for q in a[a.index('--still')+1].split(',')]
 if '--still' in a: r.resolution_percentage=int(float(os.environ.get('SCALE','.5'))*100)
 for f in S:
