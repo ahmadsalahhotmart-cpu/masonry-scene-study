@@ -40,7 +40,7 @@ def cells(n,seed):
     return out
 def crush():
     N=64; lights(); ram=rig(); sol=concrete('Sol','cement',True,fix=.63); b=inst(block_mesh('solid',FI),sol,(0,0,.10)); cm=concrete('Chip','cement',fix=.63); Q=[(inst(me,cm,(0,0,.10),name='Cell'),c) for me,c in cells(70,5)]; rs=rng.normal(0,1,(len(Q),6)); BR=46; OUT=[abs(c[0])*(1+1.1*.42*.6)>.185 for _,c in Q]
-    n=2600; S=[stone_mesh(60+i,2,.35,8) for i in range(5)]; ch=Swarm('Chips',S,stone_mat('Grain',(.15,.148,.143),(.40,.38,.35),0,.85,0.),n,1); cp=rng.random((n,7)); sd=np.where(cp[:,0]<.5,-1,1); du=Dust('Dust',90,dustmat('DustM','e6dccb',.24)); dp=rng.random((90,6)); ds=np.where(dp[:,0]<.5,-1,1)
+    n=2600; S=[stone_mesh(60+i,2,.35,8) for i in range(5)]; ch=Swarm('Chips',S,stone_mat('Grain',(.15,.148,.143),(.40,.38,.35),0,.85,0.),n,1); cp=rng.random((n,7)); sd=np.where(cp[:,0]<.5,-1,1); du=Dust('Dust',90,dustmat('DustM','e6dccb',.12)); dp=rng.random((90,6)); ds=np.where(dp[:,0]<.5,-1,1)
     L=CA['L'][-1]; P=CA['P'][-1]; C=cams([(0,*L[1:]),(BR,(-.38,-1.13,.205),(0,0,.12),42,4,(0,-.05,.12)),(63,(-.36,-1.10,.20),(0,0,.12),42,4,(0,-.05,.12))],[(0,*P[1:]),(63,(-.46,-1.62,.28),(0,0,.14),42,4,(0,-.05,.12))],off=[(0,.13,0)],offP=[(0,0,-.12)])
     def upd(f):
         C(f); cr=ss(26,BR,f); g=max(0.,(f-BR)/25); sh=(.0004+.0011*cr)*(f<BR)*ss(6,20,f); br=eo(BR,BR+9,f); 
