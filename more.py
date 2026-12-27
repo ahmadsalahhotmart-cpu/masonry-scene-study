@@ -20,7 +20,7 @@ def crackline(nm,fx,m,n=26):
     return o,upd
 def beam():
     N=66; BR=40; dawn(.62,150,5.4); slab(); frame(6.0); S=np.load(os.path.join(HERE,'beam.npz')); SM,SP=S['m'],S['p']; FI=.0045 if LQ else .0032
-    A=((-1.08,0.,2),(1.08,0.,2)) if not TALL else ((0.,0.,2),(.10,1.25,7)); cem=concrete('Cem','cement',True); bmk=concrete('Our','cement',True,mark=True,fix=.42); me=block_mesh('3',FI); bc=smooth('BeamC',(.40,.395,.38),(.60,.59,.565)); ck=mat('Crk','0b0a09',1.); HB=[]; ROOT=[]
+    A=((-1.08,0.,2),(1.08,0.,2)) if not TALL else ((0.,0.,2),(.10,1.25,7)); cem=concrete('Cem','cement',True); bmk=concrete('Our','cement',True,mark=True,fix=.42); me=block_mesh('3',FI); bc=smooth('BeamC',(.29,.285,.272),(.45,.44,.42)); ck=mat('Crk','0b0a09',1.); HB=[]; ROOT=[]
     for x0,y0,n in A:
         h=D.objects.new('Rt',None); sc.collection.objects.link(h); h.location=(x0,y0,n*.2115); ROOT.append(h)
         for s in(-1,1):

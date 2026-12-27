@@ -153,7 +153,7 @@ def bones():
             for sx in(a-.085,b): TI.box(sx,sx+.085,y-w+.05,y-w+.13,z+.03,zt-.22); TI.box(sx,sx+.085,y+w-.13,y+w-.05,z+.03,zt-.22)
             for zz in np.arange(z+.38,zt-.35,.62):
                 TI.box(a-.22,b+.22,y-w-.165,y-w-.087,zz-.045,zz+.045)
-                for xx in(a-.14,b+.14): GA.bar((xx,y-w-.30,zz),(xx,y+w+.25,zz),.0085,8); WN.put(wingnut(.052),Matrix.Translation((xx,y-w-.165,zz))@Matrix.Rotation(math.pi/2,4,'X')@Matrix.Rotation(.5+xx*3+zz,4,'Z'))
+                for xx in(a-.14,b+.14): GA.bar((xx,y-w-.30,zz),(xx,y+w+.25,zz),.0085,8); WN.put(wingnut(.052),Matrix.Translation((xx,y-w-.170,zz))@Matrix.Rotation(math.pi/2,4,'X')@Matrix.Rotation(.5+xx*3+zz,4,'Z'))
     for x in np.linspace(x0+1.55,x1-1.4,2): [GA.bar((x,y,H),(x,y,2*H-.6),.024,12) for y in(.2,1.1)]
     PL.make('PlyO',ply,.002,smooth=False); TI.make('TimO'); PR.make('PropO',red); GA.make('GalO',gal); WN.make('WnO',wn,.003); box('GrL',x0,x1,.05,4.6,-.05,.02,fr)
     [cyl('NyR',(-4.25+.17*i,1.35+.05*(i%2),.12+(.145 if i>2 else 0)-(0 if i<3 else 0)),.085,1.7,'Y',blue,32,bevel=.01).__setattr__('location',(0,0,0)) for i in range(3)]; TS=Woods(9); [TS.box(-3.55+.12*i,-3.44+.12*i,1.0,4.0,.04+.11*j,.14+.11*j) for i in range(5) for j in range(5)]; TS.make('TimS')
