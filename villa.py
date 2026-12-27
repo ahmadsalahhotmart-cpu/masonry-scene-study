@@ -89,6 +89,16 @@ def lanterns():
 top_=2*H+.18
 def ribbed():
     g=G('Rib'); x,y,z=g.xyz(); n=g.noise(7,6,.7); g.bsdf(g.mix(g.rng(n,.36,.66),(.115,.108,.104),(.27,.135,.075)),g.rng(n,.40,.66,.95,.35),g.rng(n,.4,.66,.34,.78),g.bump(g.ma('PINGPONG',g.add(g.add(x,y),z),.012),1.,1.)); return g.m
+class Woods:
+    """square timber: every piece is its own board, with the grain running along it"""
+    def __init__(s,seed=2): s.B=[]; s.k=seed
+    def box(s,*b): s.B.append(b)
+    def make(s,nm):
+        import stock; bpy.context.view_layer.update(); L=[]; X=[]
+        for x0,x1,y0,y1,z0,z1 in s.B:
+            d=(x1-x0,y1-y0,z1-z0); a=int(np.argmax(d)); l=d[a]; o=[d[i] for i in range(3) if i!=a]; w,h=(o[0],o[1]) if a!=2 else (o[1],o[0]); L.append((-l/2,l/2,-w/2,w/2,-h/2,h/2)); X.append((a,((x0+x1)/2,(y0+y1)/2,(z0+z1)/2)))
+        for o,(a,c) in zip(stock.timber(nm,L,val=1.12,sat=.62,seed=s.k),X):      # x: as it is; y: turned level; z: stood on end (its two widths stay on x and y)
+            o.rotation_euler=(0,0,0) if a==0 else (0,0,math.pi/2) if a==1 else (math.pi/2,0,math.pi/2) if False else (0,-math.pi/2,0); o.location=c
 def bones():
     """What stands inside the three bays."""
     fr=paintw('Fr','brushed_concrete',1.6,(1.85,1.95,2.2),.006); bk=paintw('Inner','painted_plaster_wall',2.,(1.0,.94,.84),.003); dk=2*H
@@ -126,8 +136,8 @@ def bones():
     K.make('Bars',rb,smooth=True); T_.make('Ties',rb,smooth=True); J.make('Knots',mat('TieW','3a3634',.45,.9),smooth=False); box('GrM',-2.1,2.1,.05,4.6,-.05,.02,fr)
     B=Kit(); rr_=np.random.default_rng(3); [B.bar((-1.6,1.5+.45*math.sqrt(q)*math.cos(a)*.4,.10+.05*math.sqrt(q)*abs(math.sin(a))*2),(1.5+rr_.normal(0,.05),1.5+.45*math.sqrt(q)*math.cos(a)*.4,.10+.05*math.sqrt(q)*abs(math.sin(a))*2),.010,6) for q,a in rr_.random((60,2))*(1,6.28)]; B.make('Bund',rb)
     # ---- left: formwork, props, scaffold
-    x0,x1=-6.3,-2.1; ply=skin0('Ply','plywood',1.4,(.16,.42,.20),.35,1.6); tw=deck('Tim',1.2,'ffe6bd',1.,1.65,.62); red=steel('Prop',(.2,.2,.2),(.45,.44,.42),.35,.10,(.44,.022,.016)); gal=steel('Galv',(.42,.43,.44),(.66,.67,.68),.36,.12); wn=mat('WingN','a98236',.34,1.); blue=mat('Nyl','0b52b8',.22,0,Coat_Weight=.5)
-    K=Kit();PR=Kit();PL=Kit();TI=Kit();GA=Kit();WN=Kit()
+    x0,x1=-6.3,-2.1; ply=skin0('Ply','plywood',1.4,(.12,.29,.155),.30,1.45); tw=deck('Tim',1.2,'ffe6bd',1.,1.65,.62); red=steel('Prop',(.2,.2,.2),(.45,.44,.42),.35,.10,(.44,.022,.016)); gal=steel('Galv',(.42,.43,.44),(.66,.67,.68),.36,.12); wn=mat('WingN','a98236',.55,.75); blue=mat('Nyl','0b52b8',.22,0,Coat_Weight=.5)
+    K=Kit();PR=Kit();PL=Kit();TI=Kit();GA=Kit();WN=Kit(); TI=Woods()
     for f in(0,1):
         z=f*H; zt=z+H-.30; PL.box(x0+.1,x1-.12,.10,4.5,zt,zt+.021)
         for y in np.arange(.3,4.5,.42): TI.box(x0+.12,x1-.14,y-.04,y+.04,zt-.09,zt)
@@ -145,8 +155,8 @@ def bones():
                 TI.box(a-.22,b+.22,y-w-.165,y-w-.087,zz-.045,zz+.045)
                 for xx in(a-.14,b+.14): GA.bar((xx,y-w-.30,zz),(xx,y+w+.25,zz),.0085,8); WN.put(wingnut(.052),Matrix.Translation((xx,y-w-.165,zz))@Matrix.Rotation(math.pi/2,4,'X')@Matrix.Rotation(.5+xx*3+zz,4,'Z'))
     for x in np.linspace(x0+1.55,x1-1.4,2): [GA.bar((x,y,H),(x,y,2*H-.6),.024,12) for y in(.2,1.1)]
-    PL.make('PlyO',ply,.002,smooth=False); TI.make('TimO',tw,.004); PR.make('PropO',red); GA.make('GalO',gal); WN.make('WnO',wn,.003); box('GrL',x0,x1,.05,4.6,-.05,.02,fr)
-    [cyl('NyR',(-4.25+.17*i,1.35+.05*(i%2),.12+(.145 if i>2 else 0)-(0 if i<3 else 0)),.085,1.7,'Y',blue,32,bevel=.01).__setattr__('location',(0,0,0)) for i in range(3)]; TS=Kit(); [TS.box(-3.55+.12*i,-3.44+.12*i,1.0,4.0,.04+.11*j,.14+.11*j) for i in range(5) for j in range(5)]; TS.make('TimS',tw,.004)
+    PL.make('PlyO',ply,.002,smooth=False); TI.make('TimO'); PR.make('PropO',red); GA.make('GalO',gal); WN.make('WnO',wn,.003); box('GrL',x0,x1,.05,4.6,-.05,.02,fr)
+    [cyl('NyR',(-4.25+.17*i,1.35+.05*(i%2),.12+(.145 if i>2 else 0)-(0 if i<3 else 0)),.085,1.7,'Y',blue,32,bevel=.01).__setattr__('location',(0,0,0)) for i in range(3)]; TS=Woods(9); [TS.box(-3.55+.12*i,-3.44+.12*i,1.0,4.0,.04+.11*j,.14+.11*j) for i in range(5) for j in range(5)]; TS.make('TimS')
     for x,e,c in((4.2,330,'ffd9ae'),(0.,300,'ffe2c2'),(-4.2,330,'ffd9ae')):
         for f in(0,1): area('BayL',(x,-.0+1.1,f*H+H-.75),(x,1.6,f*H+.8),e*.30,c,2.6,1.2);
     LK=[area(f'Bay{i}',(x*1.0-.4,-7.5,5.6),(x,.2,3.3),0,'ffe3bd',1.6,spread=50) for i,x in enumerate(XB)]; return LK

@@ -1,7 +1,7 @@
 # more.py : beam (two beams, one with steel and one without, loaded until one breaks) | nail (macro: a nail goes home in three blows) | deck (a whole slab form rises on its props)
-import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from stories import *
+import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from stories import *; from turn_parts import smooth
 r=np.random.default_rng(17)
-BL,BW,BT,BSX,CXX=1.70,.20,.09,.75,.03
+BL,BW,BT,BSX,CXX=1.70,.24,.135,.75,.03
 def jag(y,z): y=np.asarray(y,float); z=np.asarray(z,float); return CXX+.016*noise2(y*21+3,z*21,4,3)+.006*noise2(y*80,z*80+7,6,3)+.10*(z-BT/2)*.35
 def beam_half(nm,s,m,y0=0.,z0=0.):
     """one side of the beam, from its end to the broken face; both sides share the same broken face, so before the break nothing shows"""
@@ -20,14 +20,14 @@ def crackline(nm,fx,m,n=26):
     return o,upd
 def beam():
     N=66; BR=40; dawn(.62,150,5.4); slab(); frame(6.0); S=np.load(os.path.join(HERE,'beam.npz')); SM,SP=S['m'],S['p']; FI=.0045 if LQ else .0032
-    A=((-1.08,0.,2),(1.08,0.,2)) if not TALL else ((0.,0.,2),(.10,1.25,7)); cem=concrete('Cem','cement',True); bmk=concrete('Our','cement',True,mark=True,fix=.42); me=block_mesh('3',FI); bc=concrete('BeamC','cement',fix=.27,amt=.55); ck=mat('Crk','0b0a09',1.); HB=[]; ROOT=[]
+    A=((-1.08,0.,2),(1.08,0.,2)) if not TALL else ((0.,0.,2),(.10,1.25,7)); cem=concrete('Cem','cement',True); bmk=concrete('Our','cement',True,mark=True,fix=.42); me=block_mesh('3',FI); bc=smooth('BeamC',(.40,.395,.38),(.60,.59,.565)); ck=mat('Crk','0b0a09',1.); HB=[]; ROOT=[]
     for x0,y0,n in A:
         h=D.objects.new('Rt',None); sc.collection.objects.link(h); h.location=(x0,y0,n*.2115); ROOT.append(h)
         for s in(-1,1):
             for k in range(n): o=inst(me,cem,(x0+s*BSX,y0,.1+k*.2115+.003),(0,0,math.pi/2+r.normal(0,.012)),name='Pier')
     K=Kit(); [K.box(x0+s*BSX-.095,x0+s*BSX+.095,y0-.19,y0+.19,k*.2115-.009,k*.2115+.004) for x0,y0,n in A for s in(-1,1) for k in range(1,n+1)]; K.make('Mo',mat('MoM','8b867c',.95),smooth=False)
     H1=[beam_half(f'P{i}',s,bc) for i,s in enumerate((-1,1))]; [setattr(o,'parent',ROOT[0]) for o in H1]; R1=[beam_half(f'R{i}',s,bc) for i,s in enumerate((-1,1))]; [setattr(o,'parent',ROOT[1]) for o in R1]
-    bm=barm('BA',.35); rb=rebar(1.96,.0080,14,True); st=[inst(rb,bm,(0,y,z),(i*1.3,0,0),name='Bar') for i,(y,z) in enumerate(((-.066,.024),(0,.024),(.066,.024),(-.066,.068),(.066,.068)))]; [setattr(o,'parent',ROOT[1]) for o in st]
+    bm=barm('BA',.35); rb=rebar(2.04,.0095,14,True); st=[inst(rb,bm,(0,y,z),(i*1.3,0,0),name='Bar') for i,(y,z) in enumerate(((-.082,.030),(-.028,.030),(.028,.030),(.082,.030),(-.078,.105),(.078,.105)))]; [setattr(o,'parent',ROOT[1]) for o in st]
     c0,u0=crackline('Ck',lambda z:jag(np.full_like(z,-BW/2),z),ck); c0.parent=ROOT[0]; HL=[]
     for i,x in enumerate((-.36,-.17,.02,.21,.39)): o,u=crackline(f'H{i}',lambda z,x=x,i=i:x+.007*noise2(z*60+i*9,z*0+i,3,3)+(.0-x)*z*.5,ck,18); o.parent=ROOT[1]; HL.append(u)
     B=[]      # the load: the same twelve blocks on both
@@ -35,7 +35,7 @@ def beam():
         for i in range(12): o=inst(me,bmk if i==(9 if q==0 else 10) else cem,(0,0,0),name='Ld'); B.append((o,q,i))
     order=[1,2,0,3,5,6,4,7,9,10,8,11]; t_={b:2+2.55*j for j,b in enumerate(order)}; rn=r.normal(0,1,(24,4))
     k=900; cp=r.random((k,7)); ch=Swarm('Chips',[stone_mesh(60+i,2,.35,8) for i in range(4)],stone_mat('Grain',(.15,.148,.143),(.40,.38,.35),0,.85,0.),k,1); du=Dust('Dust',110,dustmat('DustM','ddd0bd',.09)); dp=r.random((110,6)); X0,Y0,n0=A[0]; hh=n0*.2115
-    C=cams([(0,(-1.25,-5.0,1.30),(-.02,0,.66),33,5.6,(0,-.1,.6)),(BR,(-1.05,-4.45,1.16),(-.04,0,.64),33,5.6,(0,-.1,.6)),(65,(-.95,-4.25,1.10),(-.06,0,.62),33,5.6,(0,-.1,.6))],[(0,(-.80,-4.3,1.75),(.02,.4,1.12),29,5.6,(0,.2,.9)),(BR,(-.66,-3.85,1.62),(.02,.4,1.12),29,5.6,(0,.2,.9)),(65,(-.60,-3.7,1.56),(.02,.4,1.10),29,5.6,(0,.2,.9))],off=[(0,.105,0)],offP=[(0,0,-.12)])
+    C=cams([(0,(-1.55,-5.6,1.34),(-.08,0,.70),33,2.6,(0,-.1,.6)),(BR,(-1.35,-5.05,1.20),(-.10,0,.68),33,2.6,(0,-.1,.6)),(65,(-1.28,-4.9,1.14),(-.12,0,.66),33,2.6,(0,-.1,.6))],[(0,(-.80,-4.3,1.75),(.02,.4,1.12),29,3.2,(0,.2,.9)),(BR,(-.66,-3.85,1.62),(.02,.4,1.12),29,3.2,(0,.2,.9)),(65,(-.60,-3.7,1.56),(.02,.4,1.10),29,3.2,(0,.2,.9))],off=[(0,.115,0)],offP=[(0,0,-.12)])
     def upd(f):
         C(f); g=max(0.,(f-BR)/25); kit.CAM.location+=Vector((math.sin(f*2.9),0,math.cos(f*3.7)))*(.012*math.exp(-g*7)*(g>0)); i=min(len(SM)-1.001,max(0.,f-BR)); a=int(i); w=i-a; M=SM[a]*(1-w)+SM[a+1]*w if g>0 else None; pr=ss(4,BR,f); sag=.0075*pr
         for j,o in enumerate(H1): o.matrix_local=(Matrix.Translation((0,0,-hh))@Matrix(M[j].tolist())@Matrix.Translation((0,0,hh))) if g>0 else Matrix.Translation((0,0,-.0022*ss(26,BR,f)))
@@ -78,7 +78,7 @@ def nail():
 def deckform():
     N=100; dawn(.66,150,5.4,(-.78,-.52,.36)); slab(0.,12,-7,15); fr=frame(11.5); red=S_.redm(); H_=2.55; px=np.arange(-2.8,2.81,.80); py=np.arange(0.,4.81,.96); K=Kit(); K.bar((0,0,.006),(0,0,1.62),.030,20); K.bar((0,0,1.56),(0,0,1.66),.041,20); K.bar((0,0,1.6),(0,0,H_),.0235,18); K.box(-.075,.075,-.075,.075,0,.007); K.box(-.075,.075,-.075,.075,H_-.007,H_); [K.box(-.075,.075,s*.075-.004,s*.075+.004,H_-.004,H_+.055) for s in(-1,1)]; K.bar((-.10,0,1.72),(.10,0,1.72),.007,10); o=K.make('Prop',red); pm=o.data; D.objects.remove(o); n=len(px)*len(py); PR=Swarm('Pr',[pm],red,n,2); P0=np.array([(x+r.normal(0,.012),y+r.normal(0,.012),0.) for y in py for x in px]); R0=np.stack([r.normal(0,.004,n),r.normal(0,.004,n),r.uniform(0,3.1,n)],1); tp=np.array([1+j*4.4+abs(i-3.5)*.9 for j in range(len(py)) for i in range(len(px))]); rp=r.normal(0,1,(n,4))
     B1=S_.timber('Bm',[(-2.75,2.75,-.048,.048,-.048,.048)]*len(px),val=1.05,sat=.70); B2=S_.timber('Jo',[(-3.1,3.1,-.045,.045,-.045,.045)]*13,val=1.12,sat=.66,seed=3); yb=np.linspace(-.35,5.15,13); L1=[(o,Matrix.Translation((x,2.40,H_+.049))@Matrix.Rotation(math.pi/2,4,'Z'),30+i*1.7) for i,(o,x) in enumerate(zip(B1,px))]; L2=[(o,Matrix.Translation((r.normal(0,.03),y,H_+.144)),43+i*1.3) for i,(o,y) in enumerate(zip(B2,yb))]
-    g=G('Fg'); nn=g.noise(3,6,.6); fi=g.noise(120,3,.6); sr=g.rng(g.noise(5,5,.8,st=(1,14,1)),.62,.70); g.bsdf(g.mix(g.mul(sr,.35),g.mix(g.rng(nn,.3,.7),(.018,.085,.022),(.030,.125,.034)),(.10,.22,.10)),0.,g.add(.20,g.mul(sr,.25)),g.bump(g.add(fi,g.mul(sr,-1.)),.00025),spec=.5,coat=.4,coat_r=.12); K=Kit(); K.box(-.608,.608,-1.218,1.218,0,.018); q=K.make('Pl',g.m,.001); pl=q.data; D.objects.remove(q); SH=[]
+    g=G('Fg'); nn=g.noise(3,6,.6); fi=g.noise(120,3,.6); sr=g.rng(g.noise(5,5,.8,st=(1,14,1)),.62,.70); g.bsdf(g.mix(g.mul(sr,.35),g.mix(g.rng(nn,.3,.7),(.018,.085,.022),(.030,.125,.034)),(.10,.22,.10)),0.,g.add(.36,g.mul(sr,.25)),g.bump(g.add(fi,g.mul(sr,-1.)),.00025),spec=.5,coat=.22,coat_r=.38); K=Kit(); K.box(-.608,.608,-1.218,1.218,0,.018); q=K.make('Pl',g.m,.001); pl=q.data; D.objects.remove(q); SH=[]
     for j in range(2):
         for i in range(5): SH.append(((i-2)*1.22,1.02+(j)*2.44+.16,H_+.190,57+(i+j*5)*2.35))
     PLY=[inst(pl,g.m,name='Sh') for _ in SH]; rs=r.normal(0,1,(10,4)); bm=barm('BA',.45); vm=rebar(1.0,.0085,10,True)
