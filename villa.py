@@ -169,4 +169,14 @@ def hub():
     C=cams([(0,(-1.2,-15.0,1.7),(0,0,4.4),27,5.6,(0,0,3)),(70,(0,-16.6,3.5),(0,0,4.45),27,8,(0,0,3)),(109,(0,-16.2,3.5),(0,0,4.45),27,8,(0,0,3))],[(0,(-1.2,-21,1.7),(0,0,4.6),27,5.6,(0,0,3)),(70,(0,-23,3.6),(0,0,4.6),27,8,(0,0,3)),(109,(0,-22.4,3.6),(0,0,4.6),27,8,(0,0,3))],off=[(0,0,0)],offP=[(0,0,0)],clip=(.05,6000))
     def upd(f): C(f); v=[lerp(-.6,1.0,ss(8+14*i,60+14*i,f)) for i in(2,1,0)]; opened(v); R.wallsink(lerp(4.6,-1.6,ss(0,40,f))); [setattr(l.data,'energy',420*max(0,q)) for l,q in zip(LK,v)]
     go(N,upd,{'hub':(100,{'cement':(4.2,0,3.4),'steel':(0,0,3.4),'materials':(-4.2,0,3.4)})})
-{'close':close,'facade':facade,'hub':hub}[SHOT]()
+def tour():
+    """One walk along the opened house, no choice to make. 0-40 into the block wall; 40-100 that bay is finished, on to the steel; 100-160 steel finished, on to the formwork; 160-224 the last bay closes and the house stands whole behind its wall."""
+    N=224; R.OPEN[:]=[(x,3.45,2.02,3.50) for x in XB]; around(); shell(); street(); garden(False); lanterns(); LK=bones(); W_=(0,-16.2,3.5) if not TALL else (0,-22.4,3.6); T_=(0,0,4.45) if not TALL else (0,0,4.6); y_=0. if not TALL else -1.5
+    K=[(0,W_,T_,27,8,(0,0,3)),(22,(3.0,-6.6+y_,1.9),(3.9,.1,1.9),28,5,(4.1,.1,1.4)),(40,(4.10,-.78,.72),(4.14,.12,.70),30,2.8,(4.14,.10,.70)),
+       (62,(2.7,-6.8+y_,2.3),(3.1,0,2.5),28,5.6,(3.6,0,2.5)),(80,(.95,-5.2+y_,2.1),(.6,0,2.3),28,5,(.2,.2,2.2)),(100,(.42,-1.15,1.62),(.02,.28,1.66),32,2.8,(0,.12,1.66)),
+       (122,(-1.0,-6.6+y_,2.3),(-.9,0,2.5),28,5.6,(-.6,0,2.5)),(140,(-3.0,-5.2+y_,2.0),(-3.4,0,2.1),28,5,(-3.8,.2,2.)),(160,(-3.72,-1.45,1.72),(-3.02,.42,1.50),32,2.8,(-2.95,.20,1.50)),
+       (190,(-3.2,-9.0+y_,2.2),(-2.0,0,3.4),27,5.6,(-2,0,3)),(223,(-1.2,-15.0,1.7) if not TALL else (-1.2,-21,1.7),(0,0,4.4) if not TALL else (0,0,4.6),27,5.6,(0,0,3))]
+    C=cams(K,K,off=[(0,0,0)],offP=[(0,0,0)],clip=(.05,6000))
+    def upd(f): C(f); v=[lerp(1.,-.6,ss(162,204,f)),lerp(1.,-.6,ss(102,136,f)),lerp(1.,-.6,ss(43,78,f))]; opened(v); R.wallsink(lerp(-1.6,4.6,ss(188,221,f))); [setattr(l.data,'energy',420*max(0,q)) for l,q in zip(LK,v)]
+    go(N,upd)
+{'close':close,'facade':facade,'hub':hub,'tour':tour}[SHOT]()
