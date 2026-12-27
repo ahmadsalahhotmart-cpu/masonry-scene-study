@@ -26,7 +26,7 @@ def tube(nm,P,rad,m,k=10):
     upd(P); return o,upd
 # ================================================================ STEEL
 def bars():
-    N=78; dawn(); slab(); frame(6.); hm=[barm(f'BM{i}',.25+.2*i) for i in range(3)]; tm=S_.timber('Slp',[(-.08+x,.08+x,-1.0,1.0,0,.12) for x in(-2.0,0,2.0)],val=1.0); mes=[rebar(5.6,.009,12,True) for _ in(0,)]
+    N=78; dawn(); slab(); frame(6.); hm=[barm(f'BM{i}',.25+.2*i) for i in range(3)]; tm=S_.timber('Slp',[(-1.0,1.0,-.08,.08,-.06,.06)]*3,val=1.0); [setattr(o,'matrix_world',TR(x,0,.06)@R3('Z',math.pi/2)) for o,x in zip(tm,(-2.0,0,2.0))]; mes=[rebar(5.6,.009,12,True) for _ in(0,)]
     H=D.objects.new('Lift',None); sc.collection.objects.link(H); 
     def bundle(H,seed,n=11):
         q=np.random.default_rng(seed); k=0
