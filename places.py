@@ -92,10 +92,10 @@ def starters(P,z,m,seed=5,top=(1.0,1.5)):
 def roof(night=False,bm=None,skip=()):
     """cage / pour: the top slab of a tall building. Nothing around it but air: the city is far below, the hills behind. Sunset first; then night, floodlights and lit windows."""
     if night: skyat('qwantani_moonrise_puresky',110,.050,.085,(.42,.58,1.10),.9)
-    else: skyat('qwantani_dusk_2_puresky',72,.62,.80,(1.02,.98,.94),.72); sun_from((.36,.93,.165),10.5,'ffa760',1.0)
+    else: skyat('qwantani_dusk_2_puresky',72,.62,.64,(1.02,.98,.94),.72); setattr(sun_from((.36,.93,.165),10.5,'ffa760',1.0).data,'specular_factor',.5)
     hz=((9000,.030),'33415f') if night else ((3300,.50),'b98a78'); hills(8,*hz,(-2600,2600),(420,3600),270,(420,1300),-52,(.28,.22),(.62,.55,.52),.36,15000)
     h0=lambda x,y:-46+vss(120,560,np.hypot(x,y))*34*(1+.5*noise2(np.asarray(x)*.006,np.asarray(y)*.006,6,3)); ridge('Val',-900,900,14,1100,220,220,lambda u,v:h0(u,v)-.4,soil('ValM','dry_ground_rocks',9.,(.62,.54,.47),.05,.5)); tw=Y.daytown(3600,4,44,900,h0,lambda x,y:(y<26)|(np.abs(np.arctan2(x,y))>1.15),lit=1.15 if night else .16)
-    g=G('PlyD'); P=g.n('NewGeometry').outputs['Position']; x,y,z=g.xyz(P); sm=g.mx(g.line(g.add(x,.31),1.22,.004),g.line(g.add(y,.55),2.44,.004)); pn=g.n('TexWhiteNoise',{'Vector':g.vec(g.ma('FLOOR',g.mul(g.add(x,.31),1/1.22)),g.ma('FLOOR',g.mul(g.add(y,.55),1/2.44)),2.)}).outputs[0]; gr=g.noise(4.,6,.65,v=P,st=(14.,1.,1.)); du=g.rng(g.add(g.noise(.9,6,.68,v=P),g.mul(g.sub(g.noise(26,4,.7,v=P),.5),.35)),.44,.74); c=g.mix(g.rng(gr,.3,.7),(.040,.075,.036),(.066,.115,.052)); c=hs(g,c,1.,g.rng(pn,0,1,.70,1.30,False)); c=g.mix(g.mul(du,.62),c,(.27,.245,.21)); c=g.mix(g.mul(sm,.8),c,(.012,.012,.010)); g.bsdf(c,0.,g.add(.44,g.mul(du,.40)),g.bump(g.sub(g.mul(gr,.12),sm),.0016,1.),spec=.4)      # the slab form: green sheets under the steel, dusty, every sheet a little different
+    g=G('PlyD'); P=g.n('NewGeometry').outputs['Position']; x,y,z=g.xyz(P); sm=g.mx(g.line(g.add(x,.31),1.22,.004),g.line(g.add(y,.55),2.44,.004)); pn=g.n('TexWhiteNoise',{'Vector':g.vec(g.ma('FLOOR',g.mul(g.add(x,.31),1/1.22)),g.ma('FLOOR',g.mul(g.add(y,.55),1/2.44)),2.)}).outputs[0]; gr=g.noise(4.,6,.65,v=P,st=(14.,1.,1.)); du=g.rng(g.add(g.noise(.9,6,.68,v=P),g.mul(g.sub(g.noise(26,4,.7,v=P),.5),.35)),.44,.74); c=g.mix(g.rng(gr,.3,.7),(.040,.075,.036),(.066,.115,.052)); c=hs(g,c,1.,g.rng(pn,0,1,.70,1.30,False)); c=g.mix(g.mul(du,.62),c,(.27,.245,.21)); c=g.mix(g.mul(sm,.8),c,(.012,.012,.010)); g.bsdf(c,0.,g.add(.50,g.mul(du,.38)),g.bump(g.sub(g.mul(gr,.12),sm),.0016,1.),spec=.4)      # the slab form: green sheets under the steel, dusty, every sheet a little different
     box('Top',-9.5,9.5,-9,8.6,-.405,-.055,g.m,.004); fr=FR_(); [box(f'CB{i}',x-.2,x+.2,y-.2,y+.2,-3.6,-.40,fr) for i,(x,y) in enumerate(((-9,8.2),(9,8.2)))]
     G_=steel('RlM',(.30,.30,.30),(.55,.55,.54),.42,.35,(.60,.30,.012)); rail([(-9.4,-8),(-9.4,8.45),(9.4,8.45),(9.4,-8)],-.055,G_)
     if bm: starters([p for p in((-6.6,6.6),(-2.9,6.6),(.9,6.6),(4.7,6.6),(8.0,6.6),(4.7,2.4),(8.0,2.4),(-6.6,2.4)) if p not in skip],-.055,bm)
@@ -110,7 +110,7 @@ def flood(tgt=(-.6,.9,0)):
         K=Kit(); K.bar((x,y,-.05),(x,y,h),.04,12); [K.bar((x+.75*math.cos(a),y+.75*math.sin(a),-.05),(x,y,1.3),.022,8) for a in(.5,2.6,4.7)]; K.bar((x-.72,y,h),(x+.72,y,h),.028,8); K.make(f'Mast{i}',pm); d=(Vector(tgt)-Vector((x,y,h))).normalized(); u=Vector((d.y,-d.x,0)).normalized(); v=u.cross(d)
         for k in(-.54,-.18,.18,.54):
             c=Vector((x,y,h+.16))+Vector((1,0,0))*k; R_=Matrix((u,v,-d)).transposed().to_4x4(); b=box('Led',-.15,.15,-.11,.11,-.02,.04,dk,.008); b.matrix_world=Matrix.Translation(c)@R_; f=box('LedF',-.132,.132,-.094,.094,-.024,-.021,lm); f.matrix_world=Matrix.Translation(c)@R_; HL.append(glowcard(f'Hl{i}{k}',c+d*.12,.85,'ffe6c2',2.6))
-        a=area(f'Fl{i}',(x,y-.10,h+.12),tgt,e,'ffe9cc',1.5,.24,150); a.data.specular_factor=.55; HL.append(glowcard(f'Hh{i}',Vector((x,y-.2,h+.1)),3.4,'ffd9ae',.42))
+        a=area(f'Fl{i}',(x,y-.10,h+.12),tgt,e,'ffe9cc',1.5,.24,150); a.data.specular_factor=.28; HL.append(glowcard(f'Hh{i}',Vector((x,y-.2,h+.1)),3.4,'ffd9ae',.42))
     area('FlF',(4.6,-6.4,4.2),(.0,.4,0),360,'bcd4ff',1.6,.6); return HL
 def boom(m,m2):
     """the pump's arm coming up from the street to the tip the hose hangs from; upd(tip) keeps it on the tip"""
@@ -123,7 +123,7 @@ def boom(m,m2):
     return upd
 def under():
     """beam: inside a raw concrete floor. Cool shade, columns marching away, the low sun falling in through the open side and lying in stripes on the floor"""
-    heaven('klippad_sunrise_2',232,1.15,1.7,(1.,.99,.97),.7); sun_from((-.58,-.70,.44),8.5,'ffd8ac',.8); fr=FR_(); H=3.75
+    heaven('klippad_sunrise_2',232,1.15,1.7,(1.,.99,.97),.7); sun_from((-.58,-.70,.44),7.4,'ffd8ac',.8); fr=FR_(); H=3.75
     slab_('Fl',-16,16,-9,24,0,.3,(1.15,1.18,1.30)); g=G('Ceil'); P=g.n('NewGeometry').outputs['Position']; x,y,z=g.xyz(P); v=tmap(g,P,1/2.0); c=gain(g,hs(g,tx(g,'brushed_concrete','Diffuse',v),.4),(1.45,1.45,1.5)); sm=g.mx(g.line(x,1.22,.012),g.line(y,2.44,.012)); c=g.mix(g.mul(sm,.55),c,(.05,.05,.048)); pn=g.n('TexWhiteNoise',{'Vector':g.vec(g.ma('FLOOR',g.mul(x,1/1.22)),g.ma('FLOOR',g.mul(y,1/2.44)),2.)}).outputs[0]; c=hs(g,c,1.,g.rng(pn,0,1,.82,1.15,False)); g.bsdf(c,0.,.8,g.bump(g.mul(sm,-1.),.004,1.),spec=.3); box('Ce',-16,16,-3.2,24,H,H+.3,g.m)
     K=Kit(); [K.box(x-.25,x+.25,y-.25,y+.25,0,H) for x in(-13.5,-8.1,-2.7,2.7,8.1,13.5) for y in(4.6,9.8,15.,20.2)]; [K.box(x-.25,x+.25,-3.0,-2.5,0,H) for x in(-8.1,8.1)]; [K.box(-16,16,y-.2,y+.2,H-.45,H+.01) for y in(-2.75,4.6,9.8,15.,20.2)]; K.make('Cols',fr,.008)
     cem=concrete('WCem','cement'); W=[]      # a few bays already closed with our block
@@ -141,7 +141,7 @@ def under():
 def store():
     """kit: a materials warehouse in the morning. The sun comes through the high windows and the open door and draws them on the floor, right where the pieces land"""
     heaven('goegap_road',215,1.6,1.7,(1,1.0,1.02),.8); sun_from((-.62,-.50,.70),8.5,'ffe0ba',.5); import stock as S_
-    fm=soil('StF','hangar_concrete_floor',3.2,(1.65,1.62,1.62),.006,.45,1.,'garage_floor',.8,patch=((.11,.106,.10),.18)); floor('Flo',-16,16,-12,14,fm,0.); X0,X1,Y0_,Y1_,H=-11.,12.,-9.,8.6,6.6
+    fm=soil('StF','hangar_concrete_floor',3.2,(1.65,1.62,1.62),.006,.45,1.,None,.8); floor('Flo',-16,16,-12,14,fm,0.); X0,X1,Y0_,Y1_,H=-11.,12.,-9.,8.6,6.6
     ye=mat('YL','c9971a',.7); [box('Ln',-16,16,y-.05,y+.05,.0005,.0012,ye) for y in(3.05,)]
     g=G('Clad'); P=g.n('NewGeometry').outputs['Position']; x,y,z=g.xyz(P); u=g.add(x,y); w=g.ma('PINGPONG',u,.10); c=g.mix(g.noise(.7,5,.65,v=P),(.40,.42,.41),(.56,.57,.55)); c=g.mix(g.mul(g.rng(g.noise(1.4,5,.7,v=P,st=(1,1,.08)),.55,.8),.4),c,(.24,.18,.13)); g.bsdf(c,.35,.48,g.bump(g.rng(w,.02,.05),.022,1.)); cm=g.m
     K=Kit()       # walls with a band of high windows on the sunny side, a doorway, and a roof with skylights
@@ -193,7 +193,7 @@ def rock():
     return s
 def district():
     """deck: a new quarter going up in the last sun. Open concrete frames and cranes stand around us in warm haze; the light comes from ahead and slips between the props"""
-    S=skyat('klippad_sunrise_2',66,.72,.95,(1.04,.98,.92),.95); setattr(sun_from((.42,.90,.27),8.0,'ffc48c',.8).data,'specular_factor',.22); hills(15,(2500,.72),'dcab82',(-1900,1900),(230,2400),175,(260,820),-4,(.28,.22),(.62,.55,.50),.36)
+    S=skyat('klippad_sunrise_2',66,.72,.95,(1.04,.98,.92),.95); setattr(sun_from((.42,.90,.27),8.0,'ffc48c',.8).data,'specular_factor',.22); hills(15,(2500,.72),'dcab82',(-1900,1900),(-500,2400),175,(260,820),-4,(.28,.22),(.62,.55,.50),.36)
     ridge('Gd',-1100,1100,-60,1500,520,380,lambda u,v:-.42+.35*noise2(u*.05,v*.05,4,4)*vss(14,40,np.hypot(u,v))+.05*noise2(u*.6,v*.6,5,3),soil('GdM','gravelly_sand',3.4,(1.02,.90,.78),.05,.6,id2='dry_ground_rocks')); slab_('Pad',-9,9,-9,12.5,0.,.35)
     fr=paintw('SkM','brushed_concrete',2.2,(1.6,1.62,1.75),.01); wm=mat('SkW','8f877a',.95); K=[skeleton(f'Sk{i}',*q,fr,i) for i,q in enumerate(((5,3,6,5.4,5.),(4,3,8,5.2,5.2),(6,2,4,5.,6.),(3,3,10,5.6,5.),(4,2,5,5.,5.5)))]; q=np.random.default_rng(14); P=[(-30,34,0,.15),(2,52,1,-.1),(37,38,2,.3)]
     for i in range(300):

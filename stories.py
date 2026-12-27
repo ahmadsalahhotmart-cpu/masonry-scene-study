@@ -103,7 +103,7 @@ def slurry(nm='WetC'):
         v=g.vor(46,v=P); id_=g.xyz(g.vor(46,v=P,out=1))[0]; v2=g.vor(105,v=P); peb=g.mul(g.rng(v,.46,.20),g.rng(id_,.34,.42)); p2=g.mul(g.rng(v2,.40,.16),.55); n=g.noise(5,6,.62,v=P); f=g.noise(190,4,.68,v=P); cl_=g.noise(17,5,.62,v=P); return g.mx(peb,p2),id_,n,f,cl_
     A,B=lay(at('a0')),lay(at('a1')); peb,id_,n,f,cl_=[g.add(g.mul(x,w),g.mul(y,g.sub(1.,w))) for x,y in zip(A,B)]; rf=g.sub(1.,sm)
     c=g.mix(g.rng(n,.3,.7),(.098,.097,.092),(.172,.169,.160)); c=g.mix(g.mul(g.mul(peb,.50),rf),c,g.mix(id_,(.15,.14,.125),(.36,.345,.315))); c=hs(g,c,1.,g.rng(f,.3,.7,.84,1.14,False)); tr=g.noise(3.,4,.6,v=W_,st=(9.,.35,1.)); c=hs(g,c,1.,g.sub(1.,g.mul(sm,g.rng(tr,.35,.65,.0,.16,False))))
-    ro=g.mix(sm,g.rng(cl_,.32,.66,.20,.52,False),g.rng(tr,.3,.7,.055,.17,False)); h=g.add(g.mul(peb,.55),g.add(g.mul(f,.20),g.mul(cl_,1.5))); g.bsdf(c,0.,ro,g.bump(g.add(g.mul(h,rf),g.mul(sm,g.mul(tr,.05))),.0085,1.),spec=.5,coat=.12,coat_r=.12); return g.m
+    ro=g.mix(sm,g.rng(cl_,.32,.66,.20,.52,False),g.rng(tr,.3,.7,.055,.17,False)); h=g.add(g.mul(peb,.55),g.add(g.mul(f,.20),g.add(g.mul(cl_,1.2),g.add(g.mul(g.noise(21,5,.65,v=W_),1.1),g.mul(g.noise(75,3,.6,v=W_),.35))))); g.bsdf(c,0.,ro,g.bump(g.add(g.mul(h,rf),g.mul(sm,g.mul(tr,.05))),.0085,1.),spec=.5,coat=.12,coat_r=.12); return g.m
 def pour():
     """the slab is poured at night, the way it is done in the heat: floodlights, a pump arm from the street, a stiff grey flow that swallows the steel, and a straight-edge closing it behind"""
     import flow as FL
