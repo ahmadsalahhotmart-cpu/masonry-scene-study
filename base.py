@@ -144,22 +144,22 @@ def sun(rot,e,col='ffffff',ang=.6):
 def sun_from(d,e,col='ffffff',ang=.6):
     o=sun((0,0,0),e,col,ang); o.rotation_mode='QUATERNION'; o.rotation_quaternion=Vector(d).to_track_quat('Z','Y'); return o
 # ---------------------------------------------------------------- camera through keys (monotone cubic, no overshoot)
-def pchip(X,Y,x):
+def pchip(X,Y,x,rest=False):
     X=np.asarray(X,float); Y=np.asarray(Y,float); n=len(X)
     if n==1: return Y[0]
     x=min(max(x,X[0]),X[-1]); h=np.diff(X); d=np.diff(Y,axis=0)/h[:,None]; m=np.zeros_like(Y)
     for i in range(1,n-1):
         w1,w2=2*h[i]+h[i-1],h[i]+2*h[i-1]; ok=d[i-1]*d[i]>0; a=np.where(ok,d[i-1],1); b=np.where(ok,d[i],1); m[i]=np.where(ok,(w1+w2)/(w1/a+w2/b),0)
-    m[0],m[-1]=d[0],d[-1]; i=min(max(int(np.searchsorted(X,x)-1),0),n-2); t=(x-X[i])/h[i]; t2,t3=t*t,t*t*t; return (2*t3-3*t2+1)*Y[i]+(t3-2*t2+t)*h[i]*m[i]+(-2*t3+3*t2)*Y[i+1]+(t3-t2)*h[i]*m[i+1]
+    m[0],m[-1]=d[0],(0*d[-1] if rest else d[-1]); i=min(max(int(np.searchsorted(X,x)-1),0),n-2); t=(x-X[i])/h[i]; t2,t3=t*t,t*t*t; return (2*t3-3*t2+1)*Y[i]+(t3-2*t2+t)*h[i]*m[i]+(-2*t3+3*t2)*Y[i+1]+(t3-t2)*h[i]*m[i+1]
 CAMO=None
-def cams(L,P=None,clip=(.01,3000),shake=0.,off=None,offP=None):
+def cams(L,P=None,clip=(.01,3000),shake=0.,off=None,offP=None,rest=False):
     """keys: (frame, loc, target, lens mm, fstop, focus point or None). Portrait gets its own keys; lens is measured on the long side for both."""
     global CAMO
     K=(P or [(k[0],k[1],k[2],k[3]*.62,*k[4:]) for k in L]) if TALL else L; d=D.cameras.new('Cam'); CAMO=D.objects.new('Cam',d); sc.collection.objects.link(CAMO); sc.camera=CAMO; d.sensor_width=d.sensor_height=36; d.sensor_fit='AUTO'; d.clip_start,d.clip_end=clip; d.dof.use_dof=True; CAMO.rotation_mode='QUATERNION'; kit.CAM=CAMO
     S=(offP or [(0,0,-.10)]) if TALL else (off or [(0,.11,0)]); SX=[q[0] for q in S]; SY=np.array([[q[1],q[2]] for q in S],float)      # lens shift: keeps the subject clear of the copy without changing its perspective
     X=[k[0] for k in K]; Y=np.array([[*k[1],*k[2],math.log(k[3]),math.log(k[4]),*(k[5] if len(k)>5 and k[5] is not None else k[2]),(k[6] if len(k)>6 else 0)] for k in K],float)
     def at(f):
-        v=pchip(X,Y,f); l=Vector(v[:3]); t=Vector(v[3:6])
+        v=pchip(X,Y,f,rest); l=Vector(v[:3]); t=Vector(v[3:6])
         if shake: l+=Vector((math.sin(f*2.9)+math.sin(f*5.3+1),math.sin(f*3.7+2),math.sin(f*4.3)+math.sin(f*6.1)))*shake
         d.shift_x,d.shift_y=pchip(SX,SY,f); CAMO.location=l; aim(CAMO,t,math.radians(v[11])); d.lens=math.exp(v[6]); d.dof.aperture_fstop=math.exp(v[7]); d.dof.focus_distance=max(.02,(Vector(v[8:11])-l).length)
     return at
