@@ -22,10 +22,10 @@ random.seed(5); H=.2
 R90=math.pi/2
 if SHOT=='screen':        # an open screen wall, still going up; the light goes through it
     cove('006a57',y=1.05,r=.5); world('bfe9dd',.5); sun(4.8,(52,-40,0),.45)
-    rows=[7,7,6,6,5,4,3,2]; k=0
+    rows=[6,5,5,4,4,3,3,2]; k=0
     for r,n in enumerate(rows):
         for c in range(n):
-            x=-1.95+c*.403+(.2 if r%2 else 0); g_=(r,c)==(7,1); k+=1
+            x=-1.65+c*.403+(.2 if r%2 else 0); g_=(r,c)==(7,1); k+=1
             inst(block_mesh('3',FI),green('G') if g_ else pale(f'P{k%5}',2.0+.12*(k%3)),(x,0,H/2+r*(H+.002)),(R90,0,0),name=f'B{k}')
     camera(50,18); look((-.05,-4.6,.95),(-.05,0,.86)); kit.CAM.data.shift_x=.125
 if SHOT=='plinth':
