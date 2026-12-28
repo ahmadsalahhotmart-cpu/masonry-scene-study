@@ -1,4 +1,5 @@
 """Still lives with concrete blocks in a colour studio: hard sun, seamless paper, one pigmented block.  SHOT: helix | plinth | stairs"""
+import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from base import *
 import random
 sc.view_settings.view_transform='Khronos PBR Neutral'; sc.view_settings.look='None'; sc.render.image_settings.quality=98
